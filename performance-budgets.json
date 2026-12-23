@@ -3,15 +3,19 @@
   "clientJavaScript": {
     "home": {
       "html": "index.html",
-      "baselineGzipBytes": 194011
+      "baselineGzipBytes": 146866
+    },
+    "projects": {
+      "html": "projects/index.html",
+      "baselineGzipBytes": 154403
     },
     "researchDetail": {
       "html": "research/optimal-read-selection/index.html",
-      "baselineGzipBytes": 199672
+      "baselineGzipBytes": 152477
     },
     "resume": {
       "html": "resume/index.html",
-      "baselineGzipBytes": 194729
+      "baselineGzipBytes": 148050
     }
   },
   "responsiveImages": {

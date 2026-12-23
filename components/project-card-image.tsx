@@ -2,33 +2,28 @@ import Image from "next/image";
 import { ResponsiveImagePreload } from "@/components/responsive-image-preload";
 import { assetUrl } from "@/config/site";
 import type { ProjectFrontmatter } from "@/lib/content";
+import { buildSrcSet } from "@/lib/image-srcset";
 import {
   getProjectCardImageSizes,
   getProjectCardImageVariantPath,
   getProjectCardImageVariantWidths,
 } from "@/lib/project-image-variants";
-import type { ProjectCardImageFormat } from "@/lib/project-image-variants";
 
 type ProjectCardImageProps = {
   project: ProjectFrontmatter;
-  preload?: boolean;
+  priority?: boolean;
   sizes?: string;
 };
 
-export function ProjectCardImage({ project, preload = false, sizes = getProjectCardImageSizes() }: ProjectCardImageProps) {
+export function ProjectCardImage({ project, priority = false, sizes = getProjectCardImageSizes() }: ProjectCardImageProps) {
   const cardImage = project.cardImage ?? {
     src: project.image,
     width: project.imageWidth,
     height: project.imageHeight,
   };
   const widths = getProjectCardImageVariantWidths(cardImage.width);
-  const buildSrcSet = (format: ProjectCardImageFormat) => widths
-    .map((width) => (
-      `${assetUrl(getProjectCardImageVariantPath(project.slug, width, format))} ${width}w`
-    ))
-    .join(", ");
-  const avifSrcSet = buildSrcSet("avif");
-  const webpSrcSet = buildSrcSet("webp");
+  const avifSrcSet = buildSrcSet(widths, (width) => getProjectCardImageVariantPath(project.slug, width, "avif"));
+  const webpSrcSet = buildSrcSet(widths, (width) => getProjectCardImageVariantPath(project.slug, width, "webp"));
   const preloadWidth = widths.find((width) => width >= 672) ?? cardImage.width;
   const preloadHref = assetUrl(
     getProjectCardImageVariantPath(project.slug, preloadWidth, "avif"),
@@ -36,7 +31,7 @@ export function ProjectCardImage({ project, preload = false, sizes = getProjectC
 
   return (
     <>
-      {preload ? (
+      {priority ? (
         <ResponsiveImagePreload
           href={preloadHref}
           imageSrcSet={avifSrcSet}
@@ -52,9 +47,9 @@ export function ProjectCardImage({ project, preload = false, sizes = getProjectC
           alt={project.imageAlt}
           fill
           sizes={sizes}
-          loading={preload ? "eager" : "lazy"}
-          fetchPriority={preload ? "high" : "auto"}
-          decoding={preload ? "sync" : "async"}
+          loading={priority ? "eager" : "lazy"}
+          fetchPriority={priority ? "high" : "auto"}
+          decoding={priority ? "sync" : "async"}
           className="object-cover"
           data-project-card-image={project.slug}
         />

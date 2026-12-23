@@ -1,9 +1,10 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import process from "node:process";
 import { fileURLToPath } from "node:url";
 
 import sharp from "sharp";
+
+import { errorMessage, formatBytes, runImageScript } from "./image-utils.mjs";
 
 const rootDirectory = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const sourcePath = path.join(rootDirectory, "assets/source/profile/profile-photo.jpg");
@@ -56,10 +57,6 @@ const expectedAssets = widths.flatMap((width) =>
 
 sharp.cache(false);
 sharp.concurrency(1);
-
-function formatBytes(bytes) {
-  return `${(bytes / 1024).toFixed(1)} KiB`;
-}
 
 function validateAssetMetadata(asset, metadata, byteLength) {
   const failures = [];
@@ -140,7 +137,7 @@ async function checkAssets() {
         console.log(`PASS ${asset.filename} ${asset.width}x${asset.height} ${formatBytes(stats.size)}`);
       }
     } catch (error) {
-      failures.push(`${asset.filename}: ${error instanceof Error ? error.message : String(error)}`);
+      failures.push(`${asset.filename}: ${errorMessage(error)}`);
     }
   }
 
@@ -149,17 +146,4 @@ async function checkAssets() {
   }
 }
 
-const argumentsList = process.argv.slice(2);
-if (argumentsList.some((argument) => argument !== "--check")) {
-  throw new Error("Usage: node scripts/profile-images.mjs [--check]");
-}
-
-try {
-  if (!argumentsList.includes("--check")) {
-    await generateAssets();
-  }
-  await checkAssets();
-} catch (error) {
-  console.error(error instanceof Error ? error.message : error);
-  process.exitCode = 1;
-}
+await runImageScript("profile-images", { generate: generateAssets, check: checkAssets });

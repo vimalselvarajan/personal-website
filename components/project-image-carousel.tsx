@@ -8,9 +8,10 @@ import {
   type KeyboardEvent,
   type PointerEvent as ReactPointerEvent,
 } from "react";
-import { preload as preloadResource } from "react-dom";
 import { assetUrl } from "@/config/site";
-import type { ProjectFrontmatter } from "@/lib/content";
+import { buildSrcSet } from "@/lib/image-srcset";
+import type { ResponsiveImageFormat } from "@/lib/image-variants";
+import type { ProjectGallery } from "@/lib/project-gallery";
 import {
   getProjectCardImageVariantPath,
   getProjectCardImageVariantWidths,
@@ -20,11 +21,9 @@ import {
   getProjectImageVariantWidths,
 } from "@/lib/project-image-variants";
 
-type ProjectImageCarouselProps = Pick<
-  ProjectFrontmatter,
-  "slug" | "image" | "imageAlt" | "imageCaption" | "imageWidth" | "imageHeight" | "gallery"
-> & {
-  preload?: boolean;
+type ProjectImageCarouselProps = {
+  project: ProjectGallery;
+  sizes?: string;
 };
 
 type Slide = {
@@ -33,7 +32,7 @@ type Slide = {
   caption: string;
   width: number;
   height: number;
-  responsivePath: (width: number) => string;
+  srcSet: (format: ResponsiveImageFormat) => string;
 };
 
 type PointerGesture = {
@@ -48,44 +47,33 @@ const gestureIntentThreshold = 8;
 const swipeMinimumDistance = 24;
 const swipeVelocityThreshold = 0.45;
 
-export function ProjectImageCarousel({
-  slug,
-  image,
-  imageAlt,
-  imageCaption,
-  imageWidth,
-  imageHeight,
-  gallery,
-  preload = false,
-}: ProjectImageCarouselProps) {
+export function ProjectImageCarousel({ project, sizes }: ProjectImageCarouselProps) {
+  const { slug, image, imageAlt, imageCaption, imageWidth, imageHeight, gallery } = project;
   const primarySlide: Slide = {
     src: image,
     alt: imageAlt,
     caption: imageCaption ?? "Project image",
     width: imageWidth,
     height: imageHeight,
-    responsivePath: (width) => getProjectImageVariantPath(slug, width),
+    // The card set has the same framing plus a 672px AVIF that fits common phones.
+    srcSet: (format) => format === "avif"
+      ? buildSrcSet(getProjectCardImageVariantWidths(imageWidth), (width) => getProjectCardImageVariantPath(slug, width, format))
+      : buildSrcSet(getProjectImageVariantWidths(imageWidth), (width) => getProjectImageVariantPath(slug, width, format)),
   };
   const slides: Slide[] = [
     primarySlide,
     ...(gallery ?? []).map((asset, index) => ({
       ...asset,
-      responsivePath: (width: number) => getProjectGalleryImageVariantPath(slug, index, width),
+      srcSet: (format: ResponsiveImageFormat) => buildSrcSet(
+        getProjectImageVariantWidths(asset.width),
+        (width) => getProjectGalleryImageVariantPath(slug, index, width, format),
+      ),
     })),
   ];
   const [activeIndex, setActiveIndex] = useState(0);
   const pointerGesture = useRef<PointerGesture | null>(null);
   const activeSlide = slides[activeIndex] ?? primarySlide;
-  const primaryWidths = getProjectImageVariantWidths(primarySlide.width);
-  const primarySizes = getProjectImageSizes(primarySlide.width, primarySlide.height);
-  const primaryAvifWidths = getProjectCardImageVariantWidths(primarySlide.width);
-  const primaryAvifSrcSet = primaryAvifWidths
-    .map((width) => `${assetUrl(getProjectCardImageVariantPath(slug, width, "avif"))} ${width}w`)
-    .join(", ");
-  const primarySrcSet = primaryWidths
-    .map((width) => `${assetUrl(primarySlide.responsivePath(width))} ${width}w`)
-    .join(", ");
-  const primaryPreloadWidth = primaryAvifWidths.find((width) => width >= 672) ?? primarySlide.width;
+  const activeSizes = sizes ?? getProjectImageSizes(activeSlide.width, activeSlide.height);
 
   const selectSlide = (index: number) => {
     setActiveIndex((index + slides.length) % slides.length);
@@ -184,18 +172,6 @@ export function ProjectImageCarousel({
     }
   };
 
-  if (preload) {
-    preloadResource(
-      assetUrl(getProjectCardImageVariantPath(slug, primaryPreloadWidth, "avif")),
-      {
-        as: "image",
-        fetchPriority: "high",
-        imageSrcSet: primaryAvifSrcSet,
-        imageSizes: primarySizes,
-        type: "image/avif",
-      },
-    );
-  }
   return (
     <section
       aria-label="Project image gallery"
@@ -216,30 +192,23 @@ export function ProjectImageCarousel({
       >
         <div key={activeSlide.src} className="project-carousel-slide">
           <picture>
-            {activeIndex === 0 ? (
-              <source
-                type="image/avif"
-                srcSet={primaryAvifSrcSet}
-                sizes={primarySizes}
-              />
-            ) : null}
+            <source
+              type="image/avif"
+              srcSet={activeSlide.srcSet("avif")}
+              sizes={activeSizes}
+            />
             <source
               type="image/webp"
-              srcSet={activeIndex === 0
-                ? primarySrcSet
-                : getProjectImageVariantWidths(activeSlide.width)
-                  .map((width) => `${assetUrl(activeSlide.responsivePath(width))} ${width}w`)
-                  .join(", ")}
-              sizes={getProjectImageSizes(activeSlide.width, activeSlide.height)}
+              srcSet={activeSlide.srcSet("webp")}
+              sizes={activeSizes}
             />
             <Image
               src={assetUrl(activeSlide.src)}
               width={activeSlide.width}
               height={activeSlide.height}
               alt={activeSlide.alt}
-              sizes={getProjectImageSizes(activeSlide.width, activeSlide.height)}
-              loading={preload && activeIndex === 0 ? "eager" : "lazy"}
-              fetchPriority={preload && activeIndex === 0 ? "high" : "auto"}
+              sizes={activeSizes}
+              loading="lazy"
               decoding="async"
               draggable={false}
               className="project-carousel-image"

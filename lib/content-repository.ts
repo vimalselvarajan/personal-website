@@ -125,6 +125,17 @@ export function createContentRepository({
     get<K extends ContentKind>(kind: K, slug: string): ContentEntry<K> | null {
       return load(kind).find((entry) => entry.frontmatter.slug === slug) ?? null;
     },
+    neighbors<K extends ContentKind>(kind: K, slug: string) {
+      const entries = load(kind);
+      const index = entries.findIndex((entry) => entry.frontmatter.slug === slug);
+      if (index === -1) return null;
+      return {
+        previous: entries[index - 1] ?? null,
+        next: entries[index + 1] ?? null,
+        position: index + 1,
+        total: entries.length,
+      };
+    },
     staticParams(kind: ContentKind): Array<{ slug: string }> {
       return load(kind).map((entry) => ({ slug: entry.frontmatter.slug }));
     },

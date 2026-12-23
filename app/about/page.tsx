@@ -55,7 +55,7 @@ export default function AboutPage() {
             <ExternalAnchor href={siteConfig.links.linkedin} className="flex min-h-12 items-center justify-between rounded-xl px-3 font-medium transition-colors hover:bg-foreground/7 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"><span className="flex items-center gap-3"><Network aria-hidden="true" className="size-4 text-link" />LinkedIn</span><ArrowUpRight aria-hidden="true" className="size-4" /></ExternalAnchor>
             <a href={siteConfig.links.email} className="flex min-h-12 items-center justify-between rounded-xl px-3 font-medium transition-colors hover:bg-foreground/7 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"><span className="flex items-center gap-3"><Mail aria-hidden="true" className="size-4 text-link" />Email</span><ArrowRight aria-hidden="true" className="size-4" /></a>
           </div>
-          <Button asChild className="mt-6 h-auto min-h-11 w-full flex-wrap py-3 text-center leading-snug"><Link href={siteConfig.links.resume} transitionTypes={["nav-root"]}>View full résumé <ArrowRight aria-hidden="true" className="size-4" /></Link></Button>
+          <Button asChild size="block" className="mt-6"><Link href={siteConfig.links.resume} transitionTypes={["nav-root"]}>View full résumé <ArrowRight aria-hidden="true" className="size-4" /></Link></Button>
         </aside>
       </Container>
     </>

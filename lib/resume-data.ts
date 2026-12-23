@@ -1,4 +1,5 @@
 import type { Route } from "next";
+import { siteConfig } from "@/config/site";
 
 export type EducationEntry = {
   degree: string;
@@ -64,8 +65,8 @@ export const resumeData = {
   contact: {
     phone: "+1 (510) 598-5492",
     phoneHref: "tel:+15105985492",
-    email: "vimalselvarajan@gmail.com",
-    emailHref: "mailto:vimalselvarajan@gmail.com",
+    email: siteConfig.email,
+    emailHref: siteConfig.links.email,
   },
   education: [
     {

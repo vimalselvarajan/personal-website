@@ -110,7 +110,7 @@ export function ResumeTimeline({ entries }: ResumeTimelineProps) {
                       <div>
                         <h3 id={`experience-${entry.id}-heading`} className="text-2xl font-semibold tracking-[-0.035em] sm:text-3xl">
                           {entry.organizationHref ? (
-                            <ExternalLink href={entry.organizationHref} className="min-h-11 text-foreground">
+                            <ExternalLink href={entry.organizationHref} tone="foreground" className="min-h-11">
                               {entry.organization}
                             </ExternalLink>
                           ) : entry.organization}

@@ -87,6 +87,21 @@ describe("content repository", () => {
     expect(refreshed.map((entry) => entry.frontmatter.slug)).toEqual(["known", "new"]);
   });
 
+  it("reports ordered neighbors and position", () => {
+    const { repository } = makeRepository({
+      "last.md": researchFrontmatter("last", 3),
+      "first.md": researchFrontmatter("first", 1),
+      "middle.md": researchFrontmatter("middle", 2),
+    });
+    const middle = repository.neighbors("research", "middle");
+    expect(middle?.previous?.frontmatter.slug).toBe("first");
+    expect(middle?.next?.frontmatter.slug).toBe("last");
+    expect(middle).toMatchObject({ position: 2, total: 3 });
+    expect(repository.neighbors("research", "first")?.previous).toBeNull();
+    expect(repository.neighbors("research", "last")?.next).toBeNull();
+    expect(repository.neighbors("research", "missing")).toBeNull();
+  });
+
   it("reloads added and edited content automatically when caching is disabled", () => {
     const { contentDirectory, repository } = makeRepository(
       { "known.md": researchFrontmatter("known", 1) },

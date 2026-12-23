@@ -1,56 +1,18 @@
-"use client";
-
 import Link from "next/link";
-import { useSyncExternalStore } from "react";
 import { Container } from "@/components/container";
 import { siteConfig } from "@/config/site";
 import { MobileNavDock } from "@/components/mobile-nav-dock";
 import { SiteNav } from "@/components/site-nav";
 import { GlassSurface } from "@/components/ui/glass-surface";
-import { cn } from "@/lib/utils";
 
-function subscribeToHeaderElevation(onStoreChange: () => void) {
-  let previousValue = window.scrollY > 8;
-
-  const handleScroll = () => {
-    const nextValue = window.scrollY > 8;
-    if (nextValue === previousValue) return;
-    previousValue = nextValue;
-    onStoreChange();
-  };
-
-  window.addEventListener("scroll", handleScroll, { passive: true });
-  return () => window.removeEventListener("scroll", handleScroll);
-}
-
-function getHeaderElevationSnapshot() {
-  return window.scrollY > 8;
-}
-
-function getHeaderElevationServerSnapshot() {
-  return false;
-}
 export function SiteHeader() {
-  const isElevated = useSyncExternalStore(
-    subscribeToHeaderElevation,
-    getHeaderElevationSnapshot,
-    getHeaderElevationServerSnapshot,
-  );
-
   return (
     <header
       className="site-header pointer-events-none fixed inset-x-0 top-0 z-50 print:hidden"
       style={{ viewTransitionName: "site-header" }}
     >
       <Container className="pointer-events-none flex min-h-20 items-center py-3">
-        <GlassSurface
-          elevated={isElevated}
-          material="thick"
-          className={cn(
-            "glass-nav pointer-events-auto relative flex min-h-14 w-full items-center gap-3 px-3 sm:px-4",
-            isElevated && "glass-nav-elevated",
-          )}
-        >
+        <GlassSurface className="glass-nav pointer-events-auto relative flex min-h-14 w-full items-center gap-3 px-3 sm:px-4">
           <Link
             href="/"
             transitionTypes={["nav-root"]}

@@ -28,6 +28,11 @@ export function normalizeRoutePath(pathname: string) {
   return pathname === "/" ? pathname : pathname.replace(/\/+$/, "");
 }
 
+export function isCurrentRoute(pathname: string, href: string) {
+  const current = normalizeRoutePath(pathname);
+  return current === href || (href !== "/" && current.startsWith(`${href}/`));
+}
+
 export function assertKnownInternalHref(
   href: string,
   currentRoute: PortfolioRoute,

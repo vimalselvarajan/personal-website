@@ -28,6 +28,10 @@ describe("project image variants", () => {
       .toBe("/assets/images/projects/responsive/12v-to-3v3-buck-converter-640.webp");
     expect(getProjectGalleryImageVariantPath("hastest-control-suite", 2, 960))
       .toBe("/assets/images/projects/responsive/hastest-control-suite-gallery-2-960.webp");
+    expect(getProjectImageVariantPath("driver-interfaces", 384, "avif"))
+      .toBe("/assets/images/projects/responsive/driver-interfaces-384.avif");
+    expect(getProjectGalleryImageVariantPath("hastest-control-suite", 0, 640, "avif"))
+      .toBe("/assets/images/projects/responsive/hastest-control-suite-gallery-0-640.avif");
   });
 
   it("keeps card crops in a collision-free responsive asset namespace", () => {
@@ -48,10 +52,10 @@ describe("project image variants", () => {
 
   it("models the current container padding and 42rem height cap in sizes", () => {
     expect(getProjectImageSizes(1622, 1159)).toBe(
-      "(min-width: 1037px) 941px, (min-width: 640px) calc(100vw - 6rem), (min-width: 480px) calc(100vw - 3.5rem), 12rem",
+      "(min-width: 1037px) 941px, (min-width: 640px) calc(100vw - 6rem), (min-width: 480px) calc(100vw - 3.5rem), calc(100vw - 2rem)",
     );
     expect(getProjectImageSizes(559, 488)).toBe(
-      "(min-width: 655px) 559px, (min-width: 640px) calc(100vw - 6rem), (min-width: 480px) calc(100vw - 3.5rem), 12rem",
+      "(min-width: 655px) 559px, (min-width: 640px) calc(100vw - 6rem), (min-width: 480px) calc(100vw - 3.5rem), calc(100vw - 2rem)",
     );
   });
 
@@ -71,6 +75,8 @@ describe("project image variants", () => {
     expect(() => getProjectGalleryImageVariantPath("project", 0, -1)).toThrow(/positive integer/);
     expect(() => getProjectCardImageVariantPath("project", -1, "webp")).toThrow(/positive integer/);
     expect(() => getProjectCardImageVariantPath("project", 384, "png" as never)).toThrow(/avif or webp/);
+    expect(() => getProjectImageVariantPath("project", 384, "png" as never)).toThrow(/avif or webp/);
+    expect(() => getProjectGalleryImageVariantPath("project", 0, 384, "png" as never)).toThrow(/avif or webp/);
     expect(() => getProjectImageVariantWidths(0)).toThrow(/positive integer/);
     expect(() => getProjectCardImageVariantWidths(0)).toThrow(/positive integer/);
   });

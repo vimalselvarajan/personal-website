@@ -1,12 +1,16 @@
 import type { Route } from "next";
 
-export type InternalNavItem = {
+export type NavItemId = "home" | "projects" | "research" | "about" | "resume";
+
+type InternalNavItem = {
+  id: NavItemId;
   label: string;
   href: Route;
   external: false;
 };
 
-export type ExternalNavItem = {
+type ExternalNavItem = {
+  id: NavItemId;
   label: string;
   href: `https://${string}`;
   external: true;
@@ -17,20 +21,20 @@ export type NavItem = InternalNavItem | ExternalNavItem;
 export const portfolioUrl = "https://vimalselvarajan.github.io/personal-website";
 export const productionBasePath = new URL(portfolioUrl).pathname.replace(/\/$/, "");
 
+const emailAddress = "vimalselvarajan@gmail.com";
+
 export const siteConfig = {
   name: "Vimal Selvarajan",
   initials: "VS",
   role: "Computer Science Student & Undergraduate Researcher",
-  headline: "Computer architecture, secure systems, and computational genomics.",
   introduction:
     "A UC Riverside researcher working across microarchitecture simulation, secure processing-in-memory systems, computational genomics, and hardware-control software.",
   bio: "I am a computer science student and undergraduate researcher at the University of California, Riverside. My work spans microarchitecture simulation, secure processing-in-memory systems, computational genomics, embedded hardware, and test automation.",
-  university: "University of California, Riverside",
-  degree: "B.S. Computer Science with Business Applications",
+  email: emailAddress,
   links: {
     github: "https://github.com/vimalselvarajan",
     linkedin: "https://www.linkedin.com/in/vimal-selvarajan/",
-    email: "mailto:vimalselvarajan@gmail.com",
+    email: `mailto:${emailAddress}`,
     resume: "/resume",
     site: `${portfolioUrl}/`,
   },
@@ -41,17 +45,17 @@ export const siteConfig = {
     baseUrl: portfolioUrl,
   },
   nav: [
-    { label: "Home", href: "/", external: false },
-    { label: "Projects", href: "/projects", external: false },
-    { label: "Research", href: "/research", external: false },
-    { label: "Résumé", href: "/resume", external: false },
+    { id: "home", label: "Home", href: "/", external: false },
+    { id: "projects", label: "Projects", href: "/projects", external: false },
+    { id: "research", label: "Research", href: "/research", external: false },
+    { id: "resume", label: "Résumé", href: "/resume", external: false },
   ] satisfies NavItem[],
   footerNav: [
-    { label: "Home", href: "/", external: false },
-    { label: "Projects", href: "/projects", external: false },
-    { label: "Research", href: "/research", external: false },
-    { label: "About", href: "/about", external: false },
-    { label: "R\u00e9sum\u00e9", href: "/resume", external: false },
+    { id: "home", label: "Home", href: "/", external: false },
+    { id: "projects", label: "Projects", href: "/projects", external: false },
+    { id: "research", label: "Research", href: "/research", external: false },
+    { id: "about", label: "About", href: "/about", external: false },
+    { id: "resume", label: "Résumé", href: "/resume", external: false },
   ] satisfies NavItem[],
 } as const;
 
@@ -64,7 +68,7 @@ export function visibleNavigationItems<T extends NavItem>(
 ) {
   const normalizedPathname = pathname.replace(/\/$/, "");
   const hidesProjects = (!includeProjectsOnResume && normalizedPathname === "/resume") || normalizedPathname.startsWith("/research/");
-  return hidesProjects ? items.filter((item) => item.label !== "Projects") : items;
+  return hidesProjects ? items.filter((item) => item.id !== "projects") : items;
 }
 
 export function absoluteUrl(path = "") {

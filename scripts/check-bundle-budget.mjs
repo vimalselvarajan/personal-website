@@ -7,7 +7,8 @@ const budgets = JSON.parse(fs.readFileSync(path.join(process.cwd(), "performance
 
 function routeJavaScriptBytes(htmlFile) {
   const html = fs.readFileSync(path.join(outputRoot, htmlFile), "utf8");
-  const sources = [...html.matchAll(/<script[^>]+src="([^"]+\.js(?:\?[^"]*)?)"/g)].map((match) => match[1]);
+  // Browsers that support modules never download noModule scripts, so they are not part of the cost.
+  const sources = [...html.matchAll(/<script(?![^>]*\bnomodule\b)[^>]+src="([^"]+\.js(?:\?[^"]*)?)"/gi)].map((match) => match[1]);
   const files = new Set(sources.map((source) => {
     const pathname = decodeURIComponent(new URL(source, "https://example.test").pathname);
     const nextAsset = pathname.slice(pathname.indexOf("/_next/") + 1);

@@ -14,16 +14,16 @@ test("research details serve a right-sized responsive image set", async ({ page,
   await page.goto("./research/optimal-read-selection/");
 
   const image = page.locator("article picture img");
-  const mobileSource = page.locator('article picture source[type="image/webp"][media]');
-  const source = page.locator('article picture source[type="image/webp"]:not([media])');
+  const avifSource = page.locator('article picture source[type="image/avif"]');
+  const source = page.locator('article picture source[type="image/webp"]');
   await expect(image).toHaveCount(1);
   await expect(image).toHaveAttribute("src", "/personal-website/assets/images/research/originals/mtp-lite-genome-assembly-poster.jpg");
   await expect(image).toHaveAttribute("width", "2500");
   await expect(image).toHaveAttribute("height", "1875");
   await expect(image).toHaveAttribute("loading", "lazy");
   await expect(image).toHaveAttribute("decoding", "async");
-  await expect(mobileSource).toHaveAttribute("media", "(max-width: 479px)");
-  await expect(mobileSource).toHaveAttribute("srcset", /optimal-read-selection-384\.webp/);
+  await expect(page.locator("article picture source[media]")).toHaveCount(0);
+  await expect(avifSource).toHaveAttribute("srcset", /optimal-read-selection-384\.avif 384w/);
   await expect(source).toHaveAttribute(
     "sizes",
     "(min-width: 1280px) 1120px, calc(100vw - 4rem)",
@@ -46,5 +46,5 @@ test("research details serve a right-sized responsive image set", async ({ page,
   await image.scrollIntoViewIfNeeded();
   await expect(image).toBeVisible();
   await expect.poll(() => image.evaluate((element) => (element as HTMLImageElement).currentSrc))
-    .toMatch(/optimal-read-selection-1280\.webp$/);
+    .toMatch(/optimal-read-selection-1280\.avif$/);
 });

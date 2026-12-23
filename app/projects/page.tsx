@@ -8,6 +8,8 @@ import { ProjectImageCarousel } from "@/components/project-image-carousel";
 import { Badge } from "@/components/ui/badge";
 import { contentRepository } from "@/lib/content";
 import { createPageMetadata } from "@/lib/metadata";
+import { getProjectGallery } from "@/lib/project-gallery";
+import { getProjectCardImageSizes } from "@/lib/project-image-variants";
 
 export const metadata: Metadata = createPageMetadata({
   path: "/projects",
@@ -54,14 +56,15 @@ export default function ProjectsPage() {
                 className="atlas-scene"
               >
                 <div className="atlas-scene-visual">
-                  {project.frontmatter.slug === "hastest-control-suite" ? (
+                  {project.frontmatter.gallery ? (
                     <div className="atlas-carousel">
-                      <ProjectImageCarousel {...project.frontmatter} preload />
+                      <ProjectImageCarousel project={getProjectGallery(project.frontmatter)} sizes={getProjectCardImageSizes()} />
                     </div>
                   ) : (
                     <div className="atlas-media">
                       <ProjectCardImage
                         project={project.frontmatter}
+                        priority={index === 0}
                       />
                     </div>
                   )}

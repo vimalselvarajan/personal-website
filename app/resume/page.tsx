@@ -32,7 +32,6 @@ export default function ResumePage() {
   return (
     <article className="resume-page">
       <header className="resume-hero relative overflow-hidden border-b">
-        <div className="resume-signal-grid absolute inset-0" aria-hidden="true" />
         <div className="resume-hero-orb absolute -right-20 -top-28 size-[22rem] rounded-full" aria-hidden="true" />
 
         <Container className="resume-hero-inner relative py-8 sm:py-10 lg:py-12">

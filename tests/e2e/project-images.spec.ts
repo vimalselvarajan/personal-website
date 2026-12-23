@@ -8,7 +8,6 @@ const buckConverterCandidates = [
   { width: 1622, height: 1159 },
 ] as const;
 
-
 test("project details serve a right-sized responsive image set", async ({ page, request }, testInfo) => {
   test.skip(testInfo.project.name !== "chromium-desktop", "Chromium verifies responsive source selection");
   await page.goto("./projects/12v-to-3v3-buck-converter/");
@@ -23,7 +22,7 @@ test("project details serve a right-sized responsive image set", async ({ page, 
   await expect(image).toHaveAttribute("decoding", "async");
   await expect(source).toHaveAttribute(
     "sizes",
-    "(min-width: 1037px) 941px, (min-width: 640px) calc(100vw - 6rem), (min-width: 480px) calc(100vw - 3.5rem), 12rem",
+    "(min-width: 1037px) 941px, (min-width: 640px) calc(100vw - 6rem), (min-width: 480px) calc(100vw - 3.5rem), calc(100vw - 2rem)",
   );
 
   const srcSet = await source.getAttribute("srcset");
@@ -43,34 +42,32 @@ test("project details serve a right-sized responsive image set", async ({ page, 
   await image.scrollIntoViewIfNeeded();
   await expect(image).toBeVisible();
   await expect.poll(() => image.evaluate((element) => (element as HTMLImageElement).currentSrc))
-    .toMatch(/12v-to-3v3-buck-converter-960\.webp$/);
+    .toMatch(/12v-to-3v3-buck-converter-960\.avif$/);
 });
 
-test("project index serves active responsive slides and only preloads above-fold media", async ({ page }, testInfo) => {
+test("project index serves active responsive slides and only prioritizes above-fold media", async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== "chromium-desktop", "Chromium verifies responsive source selection");
   await page.goto("./projects/");
 
   const cards = page.locator(`section[aria-label="Project index"] article picture:has(img[data-project-card-image])`);
   await expect(cards).toHaveCount(4);
 
-  const hastestPreload = page.locator(
-    'head link[rel="preload"][as="image"][type="image/avif"][imagesrcset*="hastest-control-suite-card-384.avif"]',
-  );
-  await expect(hastestPreload).toHaveCount(1);
-  await expect(hastestPreload).toHaveAttribute(
-    "imagesizes",
-    "(min-width: 992px) 896px, (min-width: 640px) calc(100vw - 6rem), (min-width: 480px) calc(100vw - 3.5rem), 12rem",
-  );
-  await expect(hastestPreload).toHaveAttribute("fetchpriority", "high");
-  await expect(page.locator(
-    'head link[rel="preload"][as="image"][href*="12v-to-3v3-buck-converter"], head link[rel="preload"][as="image"][imagesrcset*="12v-to-3v3-buck-converter"]',
-  )).toHaveCount(0);
+  const cardSizes = "(min-width: 1280px) 592px, (min-width: 1024px) calc(50vw - 3rem), (min-width: 640px) calc(100vw - 4rem), calc(100vw - 2.5rem)";
+  const leadImage = page.locator('img[data-project-card-image="mtp-lite"]');
+  await expect(leadImage).toHaveAttribute("fetchpriority", "high");
+  await expect(leadImage).toHaveAttribute("loading", "eager");
+  await expect(page.locator("main img[fetchpriority=high]")).toHaveCount(1);
+  const imagePreloads = page.locator('link[rel="preload"][as="image"]');
+  await expect(imagePreloads).toHaveCount(1);
+  await expect(imagePreloads).toHaveAttribute("imagesrcset", /mtp-lite-card/);
 
   const hastestGallery = page.locator(
     `article[data-scene="hastest-control-suite"] [aria-label="Project image gallery"]`,
   );
   const hastestWebpSource = hastestGallery.locator('source[type="image/webp"]');
   const hastestAvifSource = hastestGallery.locator('source[type="image/avif"]');
+  await expect(hastestAvifSource).toHaveAttribute("sizes", cardSizes);
+  await expect(hastestGallery.locator("img")).toHaveAttribute("loading", "lazy");
   const imageButtons = hastestGallery.getByRole("button", { name: /^Show image / });
   const previousImage = hastestGallery.getByRole("button", { name: "Previous image" });
   const nextImage = hastestGallery.getByRole("button", { name: "Next image" });
@@ -95,16 +92,9 @@ test("project index serves active responsive slides and only preloads above-fold
     const sourceTypes = await hastestGallery.locator("picture source").evaluateAll(
       (sources) => sources.map((source) => source.getAttribute("type")),
     );
-    expect(sourceTypes).toEqual(index === 0 ? ["image/avif", "image/webp"] : ["image/webp"]);
-    if (index === 0) {
-      await expect(hastestAvifSource).toHaveCount(1);
-      await expect(hastestAvifSource).toHaveAttribute(
-        "srcset",
-        /hastest-control-suite-card-384\.avif 384w/,
-      );
-    } else {
-      await expect(hastestAvifSource).toHaveCount(0);
-    }
+    expect(sourceTypes).toEqual(["image/avif", "image/webp"]);
+    expect(await hastestAvifSource.getAttribute("srcset"), `slide ${index + 1} AVIF candidates`)
+      .toContain(index === 0 ? "hastest-control-suite-card-672.avif 672w" : expectedCandidate.replace(".webp", ".avif"));
 
     const srcSet = await hastestWebpSource.getAttribute("srcset");
     expect(srcSet, `slide ${index + 1} responsive candidates`).toContain(expectedCandidate);
@@ -143,4 +133,35 @@ test("project index serves active responsive slides and only preloads above-fold
   expect(responsiveWebpSources.every((source) => (
     /\/assets\/images\/projects\/responsive\/[a-z0-9-]+-card-\d+\.webp/.test(source)
   ))).toBe(true);
+});
+
+test("phones select images that cover their rendered pixels", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== "chromium-mobile", "Chromium verifies responsive source selection");
+  for (const route of ["./projects/", "./projects/12v-to-3v3-buck-converter/", "./projects/hastest-control-suite/", "./research/optimal-read-selection/"]) {
+    await page.goto(route);
+    const image = page.locator("main picture img").first();
+    await image.scrollIntoViewIfNeeded();
+    await expect.poll(() => image.evaluate((element: HTMLImageElement) => element.complete && element.currentSrc), { message: route })
+      .toMatch(/\.avif$/);
+    const coverage = await image.evaluate((element: HTMLImageElement) => {
+      const selected = Number(/-(\d+)\.avif$/.exec(element.currentSrc)?.[1]);
+      return selected / (element.getBoundingClientRect().width * window.devicePixelRatio);
+    });
+    expect(coverage, `${route} selected width / rendered device pixels`).toBeGreaterThanOrEqual(0.9);
+  }
+});
+
+test("pages do not download images that belong to prefetched routes", async ({ page }, testInfo) => {
+  test.skip(!testInfo.project.name.startsWith("chromium"), "Chromium verifies network behavior");
+  const images: string[] = [];
+  page.on("request", (request) => {
+    if (request.resourceType() === "image") images.push(request.url());
+  });
+  await page.goto("./", { waitUntil: "networkidle" });
+  expect(images.length).toBeGreaterThan(0);
+  expect(images.filter((url) => !url.includes("/images/profile/"))).toEqual([]);
+
+  images.length = 0;
+  await page.goto("./resume/", { waitUntil: "networkidle" });
+  expect(images).toEqual([]);
 });

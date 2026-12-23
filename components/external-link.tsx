@@ -19,11 +19,17 @@ export function ExternalAnchor({ children, href, ...props }: ExternalAnchorProps
   );
 }
 
-export function ExternalLink({ children, className, ...props }: ExternalAnchorProps) {
+type ExternalLinkProps = ExternalAnchorProps & { tone?: "link" | "foreground" };
+
+export function ExternalLink({ children, className, tone = "link", ...props }: ExternalLinkProps) {
   return (
     <ExternalAnchor
       {...props}
-      className={cn("inline-flex items-center gap-1.5 text-link underline-offset-4 hover:underline", className)}
+      className={cn(
+        "inline-flex items-center gap-1.5 underline-offset-4 hover:underline",
+        tone === "link" ? "text-link" : "text-foreground",
+        className,
+      )}
     >
       {children}
       <ArrowUpRight aria-hidden="true" className="size-4 shrink-0" />

@@ -1,6 +1,7 @@
 import Image from "next/image";
 import { assetUrl } from "@/config/site";
 import type { ResearchFrontmatter } from "@/lib/content-schema";
+import { buildSrcSet } from "@/lib/image-srcset";
 import {
   getResearchImageVariantPath,
   getResearchImageVariantWidths,
@@ -12,37 +13,16 @@ type ResearchImageProps = {
   className?: string;
 };
 
-export function ResearchImage({
-  research,
-  sizes,
-  className,
-}: ResearchImageProps) {
-  const {
-    image,
-    imageAlt,
-    imageWidth,
-    imageHeight,
-  } = research;
-
+export function ResearchImage({ research, sizes, className }: ResearchImageProps) {
+  const { slug, image, imageAlt, imageWidth, imageHeight } = research;
   if (!image || !imageAlt || !imageWidth || !imageHeight) return null;
 
-  const webpWidths = getResearchImageVariantWidths(imageWidth);
-  const mobileWebpWidth = webpWidths[0];
-  if (mobileWebpWidth === undefined) return null;
-
-  const webpSrcSet = webpWidths
-    .map((width) => (
-      assetUrl(getResearchImageVariantPath(research.slug, width)) + " " + width + "w"
-    ))
-    .join(", ");
-  const mobileWebpSrc = assetUrl(
-    getResearchImageVariantPath(research.slug, mobileWebpWidth),
-  );
+  const widths = getResearchImageVariantWidths(imageWidth);
 
   return (
     <picture>
-      <source media="(max-width: 479px)" type="image/webp" srcSet={mobileWebpSrc} />
-      <source type="image/webp" srcSet={webpSrcSet} sizes={sizes} />
+      <source type="image/avif" srcSet={buildSrcSet(widths, (width) => getResearchImageVariantPath(slug, width, "avif"))} sizes={sizes} />
+      <source type="image/webp" srcSet={buildSrcSet(widths, (width) => getResearchImageVariantPath(slug, width))} sizes={sizes} />
       <Image
         src={assetUrl(image)}
         width={imageWidth}

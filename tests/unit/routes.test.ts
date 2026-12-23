@@ -4,7 +4,7 @@ import publicRoutes from "@/config/public-routes.json";
 import { siteConfig } from "@/config/site";
 import { createContentRepository } from "@/lib/content-repository";
 import { resumeData } from "@/lib/resume-data";
-import { assertKnownInternalHref, contentRoute, staticSiteRoutes } from "@/lib/routes";
+import { assertKnownInternalHref, contentRoute, isCurrentRoute, staticSiteRoutes } from "@/lib/routes";
 
 function realRouteSet() {
   const repository = createContentRepository({ contentRoot: path.join(process.cwd(), "content"), publicRoot: path.join(process.cwd(), "public") });
@@ -38,5 +38,17 @@ describe("route referential integrity", () => {
 
   it.each(["//example.com", "/about%0a", "/about%2F"])("rejects adversarial internal destination %s", (href) => {
     expect(() => assertKnownInternalHref(href, "/", realRouteSet())).toThrow();
+  });
+});
+
+describe("current route matching", () => {
+  it.each([
+    ["/", "/", true],
+    ["/research", "/", false],
+    ["/research/", "/research", true],
+    ["/research/one/", "/research", true],
+    ["/research-notes", "/research", false],
+  ])("matches %s against %s as %s", (pathname, href, expected) => {
+    expect(isCurrentRoute(pathname, href)).toBe(expected);
   });
 });

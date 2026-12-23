@@ -15,6 +15,8 @@ describe("research image variants", () => {
   it("derives stable, base-path-independent research asset paths", () => {
     expect(getResearchImageVariantPath("optimal-read-selection", 1280))
       .toBe("/assets/images/research/responsive/optimal-read-selection-1280.webp");
+    expect(getResearchImageVariantPath("optimal-read-selection", 640, "avif"))
+      .toBe("/assets/images/research/responsive/optimal-read-selection-640.avif");
   });
 
   it.each([0, -1, 1.5])("rejects invalid source dimensions: %s", (width) => {
@@ -24,5 +26,6 @@ describe("research image variants", () => {
   it("rejects unsafe slugs and invalid candidate widths", () => {
     expect(() => getResearchImageVariantPath("../escape", 1280)).toThrow(/lowercase kebab-case/);
     expect(() => getResearchImageVariantPath("research", 0)).toThrow(/positive integer/);
+    expect(() => getResearchImageVariantPath("research", 384, "png" as never)).toThrow(/avif or webp/);
   });
 });

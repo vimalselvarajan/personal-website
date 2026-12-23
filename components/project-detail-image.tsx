@@ -1,32 +1,22 @@
 import Image from "next/image";
 import { assetUrl } from "@/config/site";
 import type { ProjectFrontmatter } from "@/lib/content";
+import { buildSrcSet } from "@/lib/image-srcset";
 import {
   getProjectImageSizes,
   getProjectImageVariantPath,
   getProjectImageVariantWidths,
 } from "@/lib/project-image-variants";
 
-type ProjectDetailImageProps = Pick<
-  ProjectFrontmatter,
-  "slug" | "image" | "imageAlt" | "imageWidth" | "imageHeight"
->;
-
-export function ProjectDetailImage({
-  slug,
-  image,
-  imageAlt,
-  imageWidth,
-  imageHeight,
-}: ProjectDetailImageProps) {
+export function ProjectDetailImage({ project }: { project: ProjectFrontmatter }) {
+  const { slug, image, imageAlt, imageWidth, imageHeight } = project;
   const sizes = getProjectImageSizes(imageWidth, imageHeight);
-  const webpSrcSet = getProjectImageVariantWidths(imageWidth)
-    .map((width) => `${assetUrl(getProjectImageVariantPath(slug, width))} ${width}w`)
-    .join(", ");
+  const widths = getProjectImageVariantWidths(imageWidth);
 
   return (
     <picture>
-      <source type="image/webp" srcSet={webpSrcSet} sizes={sizes} />
+      <source type="image/avif" srcSet={buildSrcSet(widths, (width) => getProjectImageVariantPath(slug, width, "avif"))} sizes={sizes} />
+      <source type="image/webp" srcSet={buildSrcSet(widths, (width) => getProjectImageVariantPath(slug, width))} sizes={sizes} />
       <Image
         src={assetUrl(image)}
         width={imageWidth}

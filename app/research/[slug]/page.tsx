@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, ArrowRight } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import { ContentMeta } from "@/components/content-meta";
 import { Container } from "@/components/container";
 import { ExternalLink } from "@/components/external-link";
 import { MarkdownContent } from "@/components/markdown-content";
+import { RecordPagination } from "@/components/record-pagination";
 import { ResearchImage } from "@/components/research-image";
 import { contentRepository } from "@/lib/content";
 import { createContentMetadata } from "@/lib/content-route";
@@ -27,14 +28,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function ResearchDetailPage({ params }: Props) {
   const { slug } = await params;
   const entry = contentRepository.get("research", slug);
-  if (!entry) notFound();
+  const neighbors = contentRepository.neighbors("research", slug);
+  if (!entry || !neighbors) notFound();
 
-  const research = contentRepository.list("research");
-  const index = research.findIndex((item) => item.frontmatter.slug === slug);
-  const previous = index > 0 ? research[index - 1] : null;
-  const next = index < research.length - 1 ? research[index + 1] : null;
-  const position = index + 1;
-  const total = research.length;
+  const progress = `${String(neighbors.position).padStart(2, "0")} of ${String(neighbors.total).padStart(2, "0")}`;
 
   return (
       <article className="research-record">
@@ -46,7 +43,7 @@ export default async function ResearchDetailPage({ params }: Props) {
           </Link>
           <div className="record-head-grid">
             <div>
-              <p className="eyebrow">Research brief · {String(position).padStart(2, "0")} of {String(total).padStart(2, "0")}</p>
+              <p className="eyebrow">Research brief · {progress}</p>
               <h1 className="record-title mt-5">{entry.frontmatter.title}</h1>
               <p className="mt-7 text-xs font-bold uppercase tracking-[0.14em] opacity-70">Current focus</p>
               <p className="record-summary">{entry.frontmatter.summary}</p>
@@ -88,7 +85,7 @@ export default async function ResearchDetailPage({ params }: Props) {
           <aside className="record-rail" aria-label="Research context">
             <div className="record-rail-panel">
               <p className="eyebrow">Research archive</p>
-              <p className="mt-3">{String(position).padStart(2, "0")} of {String(total).padStart(2, "0")}</p>
+              <p className="mt-3">{progress}</p>
             </div>
             <div className="record-rail-panel mt-8">
               <p className="eyebrow">Lab / advisor</p>
@@ -97,33 +94,7 @@ export default async function ResearchDetailPage({ params }: Props) {
           </aside>
         </div>
 
-        <nav aria-label="Research pagination" className="record-pagination mb-16 sm:mb-24">
-          <div>
-            {previous ? (
-              <Link
-                href={contentRoute("research", previous.frontmatter.slug)}
-                transitionTypes={["nav-back"]}
-                className="record-pagination-card active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transform-none"
-              >
-                <span>Previous research</span>
-                <span><ArrowLeft aria-hidden="true" className="size-4" />{previous.frontmatter.title}</span>
-              </Link>
-            ) : null}
-          </div>
-          <div>
-            {next ? (
-              <Link
-                href={contentRoute("research", next.frontmatter.slug)}
-                transitionTypes={["nav-forward"]}
-                data-next="true"
-                className="record-pagination-card text-right active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transform-none"
-              >
-                <span>Next research</span>
-                <span>{next.frontmatter.title}<ArrowRight aria-hidden="true" className="size-4" /></span>
-              </Link>
-            ) : null}
-          </div>
-        </nav>
+        <RecordPagination kind="research" previous={neighbors.previous} next={neighbors.next} />
       </Container>
       </article>
   );

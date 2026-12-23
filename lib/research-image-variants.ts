@@ -1,10 +1,11 @@
-const researchImageCandidateWidths = [384, 640, 960, 1280] as const;
+import {
+  assertImageFormat,
+  assertImageSlug,
+  assertPositiveInteger,
+  type ResponsiveImageFormat,
+} from "./image-variants.ts";
 
-function assertPositiveInteger(value: number, label: string) {
-  if (!Number.isInteger(value) || value <= 0) {
-    throw new Error(label + " must be a positive integer; received " + value);
-  }
-}
+const researchImageCandidateWidths = [384, 640, 960, 1280] as const;
 
 export function getResearchImageVariantWidths(sourceWidth: number) {
   assertPositiveInteger(sourceWidth, "Research image width");
@@ -14,10 +15,9 @@ export function getResearchImageVariantWidths(sourceWidth: number) {
   ];
 }
 
-export function getResearchImageVariantPath(slug: string, width: number) {
-  if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) {
-    throw new Error('Research image slug must be lowercase kebab-case; received "' + slug + '"');
-  }
+export function getResearchImageVariantPath(slug: string, width: number, format: ResponsiveImageFormat = "webp") {
+  assertImageSlug(slug, "Research image slug");
   assertPositiveInteger(width, "Research image variant width");
-  return "/assets/images/research/responsive/" + slug + "-" + width + ".webp";
+  assertImageFormat(format, "Research image format");
+  return `/assets/images/research/responsive/${slug}-${width}.${format}` as const;
 }

@@ -15,7 +15,7 @@ export function SiteFooter() {
 
   return (
     <footer id="site-footer" className="site-footer print:hidden">
-      <Container className="site-footer-inner max-w-5xl">
+      <Container width="narrow" className="site-footer-inner">
         <div className="site-footer-content">
           <div className="site-footer-identity">
             <p className="site-footer-name">{siteConfig.name}</p>
@@ -25,7 +25,7 @@ export function SiteFooter() {
             <p className="site-footer-heading">Explore</p>
             <ul className="site-footer-list">
               {visibleItems.map((item) => (
-                <li key={item.href} className={item.label === "Projects" && hidesProjectsOnDesktop ? "lg:hidden" : undefined}>
+                <li key={item.id} className={item.id === "projects" && hidesProjectsOnDesktop ? "lg:hidden" : undefined}>
                   {item.external ? (
                     <ExternalAnchor href={item.href} className={footerLinkClass}>
                       {item.label}
