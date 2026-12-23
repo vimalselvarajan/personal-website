@@ -13,6 +13,22 @@ const reportRoot = path.resolve(process.env.PORTFOLIO_LIGHTHOUSE_DIR ?? path.joi
 const defaultRoutes = ["/", "/projects/", "/research/optimal-read-selection/", "/resume/"];
 const routes = process.env.PORTFOLIO_LIGHTHOUSE_ROUTES?.split(",").map((route) => route.trim()).filter(Boolean) ?? defaultRoutes;
 const lighthouseBin = path.join(process.cwd(), "node_modules", ".bin", "lighthouse");
+// Chrome draws its reload button as a web page. Lighthouse 13.4 can read that page's 1x pixel ratio as the
+// emulated phone's, and then reports correctly sized images as oversized. Chrome only honors the last
+// --disable-features flag, so the rest of this list repeats chrome-launcher's defaults.
+const disabledChromeFeatures = [
+  "WebUIReloadButton",
+  "Translate",
+  "OptimizationHints",
+  "MediaRouter",
+  "DialMediaRouteProvider",
+  "CalculateNativeWinOcclusion",
+  "InterestFeedContentSuggestions",
+  "CertificateTransparencyComponentUpdater",
+  "AutofillServerCommunication",
+  "PrivacySandboxSettings4",
+  "RenderDocument",
+].join(",");
 const chromePath = process.env.CHROME_PATH ?? chromium.executablePath();
 fs.mkdirSync(reportRoot, { recursive: true });
 
@@ -66,7 +82,7 @@ try {
           "--output=json",
           `--output-path=${output}`,
           "--quiet",
-          `--chrome-flags=--headless --no-sandbox --disable-dev-shm-usage --user-data-dir=${profile}`,
+          `--chrome-flags=--headless --no-sandbox --disable-dev-shm-usage --disable-features=${disabledChromeFeatures} --user-data-dir=${profile}`,
           "--only-categories=performance,accessibility",
           "--locale=en-US",
         ], { ...process.env, CHROME_PATH: chromePath });
