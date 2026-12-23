@@ -16,6 +16,7 @@ tools:
   - "Hifiasm"
   - "Seqkit"
 affiliation: "Lonardi Lab · Dr. Stefano Lonardi"
+github: "https://github.com/vselv001/mtp-lite"
 image: "/assets/images/research/originals/mtp-lite-genome-assembly-poster.jpg"
 imageAlt: "Poster summarizing MTP Lite long-read genome assembly optimization methods and results"
 imageWidth: 2500
@@ -32,4 +33,4 @@ Optimizing AWinK into MTP Lite decreased genome assembly fragmentation by 91% wi
 
 ## Research environment
 
-This research is conducted in the Lonardi Lab at the University of California, Riverside under Dr. Stefano Lonardi. Technical details, benchmark data, and source code are confidential to the lab.
+This research is conducted in the Lonardi Lab at the University of California, Riverside under Dr. Stefano Lonardi.

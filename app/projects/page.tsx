@@ -21,20 +21,11 @@ function requireProject(slug: string) {
   return project;
 }
 
-const cAuditFeature = {
-  slug: "c-audit",
-  title: "C-Audit",
-  github: "https://github.com/vimalselvarajan/C-Audit",
-} as const;
-
-const featuredProjectSlots = [
-  "mtp-lite",
-  "hastest-control-suite",
-  null,
-] as const;
-
 export default function ProjectsPage() {
-  const featuredProjects = featuredProjectSlots.map((slug) => slug ? requireProject(slug) : null);
+  const featuredProjects = [
+    requireProject("mtp-lite"),
+    requireProject("hastest-control-suite"),
+  ];
   const additionalProjects = [
     requireProject("12v-to-3v3-buck-converter"),
     requireProject("driver-interfaces"),
@@ -56,7 +47,6 @@ export default function ProjectsPage() {
         <section aria-label="Project index">
           <div className="project-atlas project-featured-grid">
             {featuredProjects.map((project, index) => (
-              project ? (
               <article
                 key={project.frontmatter.slug}
                 data-scene={project.frontmatter.slug}
@@ -93,31 +83,6 @@ export default function ProjectsPage() {
                   </div>
                 </div>
               </article>
-              ) : (
-                <article
-                  key={cAuditFeature.slug}
-                  data-scene={cAuditFeature.slug}
-                  data-layout={index % 2 === 0 ? "forward" : "reverse"}
-                  className="atlas-scene atlas-scene-github-only"
-                  aria-labelledby="c-audit-heading"
-                >
-                  <div className="atlas-scene-visual">
-                    <div className="atlas-github-only-media" aria-hidden="true">
-                      <ArrowUpRight className="atlas-github-only-mark" />
-                    </div>
-                  </div>
-                  <div className="atlas-scene-copy">
-                    <p className="atlas-scene-index">{String(index + 1).padStart(2, "0")}</p>
-                    <h2 id="c-audit-heading" className="atlas-scene-title">{cAuditFeature.title}</h2>
-                    <p className="atlas-scene-summary">Available on GitHub.</p>
-                    <div className="atlas-scene-links">
-                      <ExternalAnchor href={cAuditFeature.github} className="atlas-inline-link atlas-inline-link-primary">
-                        View C-Audit on GitHub <ArrowUpRight aria-hidden="true" className="size-4" />
-                      </ExternalAnchor>
-                    </div>
-                  </div>
-                </article>
-              )
             ))}
           </div>
 
@@ -140,7 +105,7 @@ export default function ProjectsPage() {
                   </div>
                   <div className="min-w-0">
                     <p className="font-mono text-xs font-semibold tracking-[0.1em] text-link">
-                      {String(index + featuredProjectSlots.length + 1).padStart(2, "0")}
+                      {String(index + featuredProjects.length + 1).padStart(2, "0")}
                     </p>
                     <h3 className="mt-2 text-balance text-xl font-semibold leading-tight tracking-[-0.035em] sm:text-2xl">
                       {project.frontmatter.title}

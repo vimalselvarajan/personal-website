@@ -22,9 +22,15 @@ describe("content schemas", () => {
     expect(researchFrontmatterSchema.parse({ ...validResearch, ...image })).toEqual({ ...validResearch, ...image });
   });
 
+  it("accepts an optional GitHub repository for research", () => {
+    const github = "https://github.com/example/research";
+    expect(researchFrontmatterSchema.parse({ ...validResearch, github })).toEqual({ ...validResearch, github });
+  });
+
   it.each([
     ["partial image metadata", { image: "/assets/images/research/originals/poster.jpg", imageAlt: "Research poster", imageWidth: 2500 }],
     ["an image outside the research directory", { image: "/other/poster.jpg", imageAlt: "Research poster", imageWidth: 2500, imageHeight: 1875 }],
+    ["a repository outside GitHub", { github: "https://example.com/research" }],
     ["unknown field", { unexpected: true }],
   ])("rejects %s", (_label, image) => {
     expect(researchFrontmatterSchema.safeParse({ ...validResearch, ...image }).success).toBe(false);

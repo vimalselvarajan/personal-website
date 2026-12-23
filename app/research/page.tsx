@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, Computer } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Computer } from "lucide-react";
 import { Container } from "@/components/container";
+import { ExternalAnchor } from "@/components/external-link";
 import { Badge } from "@/components/ui/badge";
 import { ResearchImage } from "@/components/research-image";
 import { contentRepository } from "@/lib/content";
@@ -57,9 +58,16 @@ export default function ResearchPage() {
             <p className="mt-5 max-w-4xl text-sm leading-6 text-muted-foreground">
               {mtpLite.frontmatter.affiliation}
             </p>
-            <Link href={`/research/${mtpLite.frontmatter.slug}`} transitionTypes={["nav-forward"]} className="mt-7 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-link underline-offset-4 hover:underline">
-              Read the MTP Lite overview <ArrowRight aria-hidden="true" className="size-4" />
-            </Link>
+            <div className="mt-7 flex flex-wrap gap-x-5 text-sm font-semibold">
+              <Link href={`/research/${mtpLite.frontmatter.slug}`} transitionTypes={["nav-forward"]} className="inline-flex min-h-11 items-center gap-2 text-link underline-offset-4 hover:underline">
+                Read the MTP Lite overview <ArrowRight aria-hidden="true" className="size-4" />
+              </Link>
+              {mtpLite.frontmatter.github ? (
+                <ExternalAnchor href={mtpLite.frontmatter.github} className="inline-flex min-h-11 items-center gap-1 text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">
+                  GitHub <ArrowUpRight aria-hidden="true" className="size-4" />
+                </ExternalAnchor>
+              ) : null}
+            </div>
           </div>
           <dl className="research-metrics mt-10 grid gap-3 sm:grid-cols-3">
             <div className="research-metric rounded-2xl border border-border bg-background p-5 sm:flex sm:min-h-28 sm:flex-col sm:justify-between">
@@ -109,9 +117,16 @@ export default function ResearchPage() {
                     {research.frontmatter.title}
                   </h3>
                   <p className="mt-4 max-w-2xl leading-7 text-muted-foreground">{research.frontmatter.summary}</p>
-                  <Link href={`/research/${research.frontmatter.slug}`} transitionTypes={["nav-forward"]} className="mt-5 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-link underline-offset-4 hover:underline">
-                    Read research overview <ArrowRight aria-hidden="true" className="size-4" />
-                  </Link>
+                  <div className="mt-5 flex flex-wrap gap-x-5 text-sm font-semibold">
+                    <Link href={`/research/${research.frontmatter.slug}`} transitionTypes={["nav-forward"]} className="inline-flex min-h-11 items-center gap-2 text-link underline-offset-4 hover:underline">
+                      Read research overview <ArrowRight aria-hidden="true" className="size-4" />
+                    </Link>
+                    {research.frontmatter.github ? (
+                      <ExternalAnchor href={research.frontmatter.github} className="inline-flex min-h-11 items-center gap-1 text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">
+                        GitHub <ArrowUpRight aria-hidden="true" className="size-4" />
+                      </ExternalAnchor>
+                    ) : null}
+                  </div>
                 </div>
                 <dl className="self-start border-t border-border pt-4 text-sm">
                   <div>

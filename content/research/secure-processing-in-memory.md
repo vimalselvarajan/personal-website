@@ -13,6 +13,7 @@ tools:
   - "UPMEM"
   - "Workload Partitioning"
 affiliation: "Sadredini Lab · University of California, Riverside"
+github: "https://github.com/vselv001/secupmem-upimulator"
 ---
 
 ## Research focus

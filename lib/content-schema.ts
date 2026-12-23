@@ -42,6 +42,7 @@ export const researchFrontmatterSchema = commonFrontmatterSchema.extend({
   researchArea: nonEmptyString,
   tools: nonEmptyStrings,
   affiliation: nonEmptyString,
+  github: githubUrl.optional(),
   image: researchImage.optional(),
   imageAlt: nonEmptyString.optional(),
   imageWidth: positiveInteger.optional(),

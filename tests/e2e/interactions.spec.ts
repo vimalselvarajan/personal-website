@@ -109,15 +109,14 @@ test("nested research routes keep their collection tab active", async ({ page, i
   }
 });
 
-test("Projects exposes C-Audit as the third GitHub-only featured card with responsive spacing", async ({ page }) => {
+test("Projects features two projects with responsive spacing", async ({ page }) => {
   await page.goto("./projects/");
 
   const featuredScenes = page.locator(".project-featured-grid > .atlas-scene");
-  await expect(featuredScenes).toHaveCount(3);
+  await expect(featuredScenes).toHaveCount(2);
   expect(await featuredScenes.evaluateAll((scenes) => scenes.map((scene) => scene.getAttribute("data-layout")))).toEqual([
     "forward",
     "reverse",
-    "forward",
   ]);
 
   await expect(featuredScenes.nth(0).getByRole("link", { name: "Project details" })).toHaveAttribute("href", /\/projects\/mtp-lite\/$/);
@@ -125,22 +124,34 @@ test("Projects exposes C-Audit as the third GitHub-only featured card with respo
   await expect(featuredScenes.nth(1).getByRole("link", { name: "Project details" })).toHaveAttribute("href", /\/projects\/hastest-control-suite\/$/);
   await expect(featuredScenes.nth(1).getByRole("link", { name: "GitHub" })).toBeVisible();
 
-  const cAudit = featuredScenes.nth(2);
-  await expect(cAudit).toHaveAttribute("data-scene", "c-audit");
-  await expect(cAudit.getByRole("heading", { name: "C-Audit" })).toBeVisible();
-  await expect(cAudit.getByText("Available on GitHub.")).toBeVisible();
-  const githubLink = cAudit.getByRole("link", { name: "View C-Audit on GitHub (opens in a new tab)" });
-  await expect(githubLink).toHaveAttribute("href", "https://github.com/vimalselvarajan/C-Audit");
-  await expect(githubLink).toHaveAttribute("target", "_blank");
-  await expect(githubLink).toHaveAttribute("rel", "noopener noreferrer");
-  await expect(cAudit.getByRole("link")).toHaveCount(1);
-
   const gaps = await featuredScenes.evaluateAll((scenes) => scenes.slice(1).map((scene, index) => {
     const previous = scenes[index]!.getBoundingClientRect();
     const current = scene.getBoundingClientRect();
     return current.top - previous.bottom;
   }));
   expect(gaps.every((gap) => gap >= 79)).toBe(true);
+});
+
+test("research entries link to their public repositories", async ({ page }) => {
+  const repositories = [
+    { slug: "optimal-read-selection", href: "https://github.com/vselv001/mtp-lite" },
+    { slug: "secure-processing-in-memory", href: "https://github.com/vselv001/secupmem-upimulator" },
+  ];
+
+  await page.goto("./research/");
+  for (const { href } of repositories) {
+    await expect(page.locator(`main a[href="${href}"]`)).toHaveCount(1);
+  }
+
+  for (const { slug, href } of repositories) {
+    await page.goto(`./research/${slug}/`);
+    const link = page.getByRole("link", { name: "View research code on GitHub (opens in a new tab)" });
+    await expect(link).toHaveAttribute("href", href);
+    await expect(link).toHaveAttribute("rel", "noopener noreferrer");
+  }
+
+  await page.goto("./research/adaptive-cache-warming/");
+  await expect(page.getByRole("link", { name: /View research code on GitHub/ })).toHaveCount(0);
 });
 
 test("mobile dock is keyboard-accessible and tracks research", async ({ page, isMobile }) => {

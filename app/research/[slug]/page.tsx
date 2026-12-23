@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { ContentMeta } from "@/components/content-meta";
 import { Container } from "@/components/container";
+import { ExternalLink } from "@/components/external-link";
 import { MarkdownContent } from "@/components/markdown-content";
 import { ResearchImage } from "@/components/research-image";
 import { contentRepository } from "@/lib/content";
@@ -78,6 +79,11 @@ export default async function ResearchDetailPage({ params }: Props) {
         <div className="record-body-grid">
           <div className="record-body-copy">
             <MarkdownContent source={entry.source} route={contentRoute("research", slug)} />
+            {entry.frontmatter.github ? (
+              <div className="record-end-link">
+                <ExternalLink href={entry.frontmatter.github} className="min-h-11">View research code on GitHub</ExternalLink>
+              </div>
+            ) : null}
           </div>
           <aside className="record-rail" aria-label="Research context">
             <div className="record-rail-panel">
