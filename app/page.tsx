@@ -1,16 +1,16 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { FileText } from "lucide-react";
-import { GitHubIcon, LinkedInIcon } from "@/components/brand-icons";
 import { Container } from "@/components/container";
 import { ExternalAnchor } from "@/components/external-link";
-import { Button } from "@/components/ui/button";
 import { assetUrl, siteConfig } from "@/config/site";
+import { contentRepository } from "@/lib/content";
 import { buildSrcSet } from "@/lib/image-srcset";
 import { createPageMetadata } from "@/lib/metadata";
+import { contentRoute } from "@/lib/routes";
 
 const profileWidths = [384, 640, 768, 1024, 1280] as const;
-const profileSizes = "(min-width: 1280px) 352px, (min-width: 1024px) 304px, calc(100vw - 2.5rem)";
+// The 4:3 source is cropped to 4:5, so it renders wider than the visible 14rem / 9rem frame.
+const profileSizes = "(min-width: 48rem) 374px, 240px";
 
 function profileSourceSet(extension: "avif" | "webp" | "jpg") {
   return buildSrcSet(profileWidths, (width) => `/assets/images/profile/profile-${width}.${extension}`);
@@ -36,7 +36,6 @@ function ProfilePicture() {
         loading="eager"
         fetchPriority="high"
         decoding="async"
-        className="absolute inset-0 size-full object-cover object-[62%_center]"
       />
     </picture>
   );
@@ -50,55 +49,44 @@ export const metadata: Metadata = createPageMetadata({
 
 export default function HomePage() {
   return (
-    <div className="home-page archive-landing" data-landing-only>
-      <section aria-labelledby="home-heading">
-        <Container className="home-hero min-h-[calc(100svh-5rem)] py-12 sm:py-16 lg:grid lg:content-center lg:py-20">
-          <div className="landing-grid">
-            <div>
-              <h1 id="home-heading" className="landing-title">{siteConfig.name}</h1>
-              <p className="landing-copy">
-                {siteConfig.introduction} Explore my{" "}
-                <Link
-                  href="/projects"
-                  transitionTypes={["nav-root"]}
-                  className="font-semibold text-link underline-offset-4 hover:underline"
-                >
-                  Projects
-                </Link>{" "}
-                and{" "}
-                <Link
-                  href="/research/optimal-read-selection"
-                  transitionTypes={["nav-forward"]}
-                  aria-label="Read the research overview"
-                  className="font-semibold text-link underline-offset-4 hover:underline"
-                >
-                  Research
-                </Link>.
-              </p>
-              <div className="landing-actions">
-                <Button asChild variant="github" size="icon">
-                  <ExternalAnchor href={siteConfig.links.github} aria-label="GitHub (opens in a new tab)" title="GitHub">
-                    <GitHubIcon aria-hidden="true" className="size-5" />
-                  </ExternalAnchor>
-                </Button>
-                <Button asChild variant="linkedin" size="icon">
-                  <ExternalAnchor href={siteConfig.links.linkedin} aria-label="LinkedIn (opens in a new tab)" title="LinkedIn">
-                    <LinkedInIcon aria-hidden="true" className="size-5" />
-                  </ExternalAnchor>
-                </Button>
-                <Button asChild variant="secondary" size="icon">
-                  <Link href={siteConfig.links.resume} transitionTypes={["nav-root"]} aria-label="Résumé" title="Résumé">
-                    <FileText aria-hidden="true" className="size-5" />
-                  </Link>
-                </Button>
-              </div>
-            </div>
-            <aside className="landing-portrait" aria-label="Profile">
-              <figure className="landing-portrait-media"><ProfilePicture /></figure>
-            </aside>
+    <Container>
+      <section aria-labelledby="home-heading" className="home-intro">
+        <div>
+          <h1 id="home-heading">{siteConfig.name}</h1>
+          <p className="lede">{siteConfig.introduction}</p>
+          <div className="home-links link-row mt-3">
+            <Link href={siteConfig.links.resume}>Résumé</Link>
+            <a href={siteConfig.links.email}>Email</a>
+            <ExternalAnchor href={siteConfig.links.github}>GitHub</ExternalAnchor>
+            <ExternalAnchor href={siteConfig.links.linkedin}>LinkedIn</ExternalAnchor>
           </div>
-        </Container>
+        </div>
+        <div className="home-portrait"><ProfilePicture /></div>
       </section>
-    </div>
+
+      <section aria-labelledby="home-research-heading" className="home-work">
+        <h2 id="home-research-heading">Research</h2>
+        <ul>
+          {contentRepository.list("research").map(({ frontmatter }) => (
+            <li key={frontmatter.slug}>
+              <Link href={contentRoute("research", frontmatter.slug)} className="standalone-link">{frontmatter.title}</Link>
+              <span className="secondary">{frontmatter.researchArea}</span>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section aria-labelledby="home-projects-heading" className="home-work">
+        <h2 id="home-projects-heading">Projects</h2>
+        <ul>
+          {contentRepository.list("projects").map(({ frontmatter }) => (
+            <li key={frontmatter.slug}>
+              <Link href={contentRoute("projects", frontmatter.slug)} className="standalone-link">{frontmatter.title}</Link>
+              <span className="secondary">{frontmatter.stack.slice(0, 3).join(", ")}</span>
+            </li>
+          ))}
+        </ul>
+      </section>
+    </Container>
   );
 }

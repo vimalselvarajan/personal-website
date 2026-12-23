@@ -22,7 +22,7 @@ test("project details serve a right-sized responsive image set", async ({ page, 
   await expect(image).toHaveAttribute("decoding", "async");
   await expect(source).toHaveAttribute(
     "sizes",
-    "(min-width: 1037px) 941px, (min-width: 640px) calc(100vw - 6rem), (min-width: 480px) calc(100vw - 3.5rem), calc(100vw - 2rem)",
+    "(min-width: 1005px) 941px, (min-width: 768px) calc(100vw - 4rem), calc(100vw - 2.5rem)",
   );
 
   const srcSet = await source.getAttribute("srcset");
@@ -52,7 +52,7 @@ test("project index serves active responsive slides and only prioritizes above-f
   const cards = page.locator(`section[aria-label="Project index"] article picture:has(img[data-project-card-image])`);
   await expect(cards).toHaveCount(4);
 
-  const cardSizes = "(min-width: 1280px) 592px, (min-width: 1024px) calc(50vw - 3rem), (min-width: 640px) calc(100vw - 4rem), calc(100vw - 2.5rem)";
+  const cardSizes = "(min-width: 1152px) 437px, (min-width: 768px) calc(41.7vw - 43px), calc(100vw - 2.5rem)";
   const leadImage = page.locator('img[data-project-card-image="mtp-lite"]');
   await expect(leadImage).toHaveAttribute("fetchpriority", "high");
   await expect(leadImage).toHaveAttribute("loading", "eager");
@@ -104,12 +104,12 @@ test("project index serves active responsive slides and only prioritizes above-f
   await nextImage.click();
   await expect(imageButtons.first()).toHaveAttribute("aria-current", "true");
   await expect(caption).toContainText("HTOL fixture overview");
-  await expect(caption).toContainText("01 / 05");
+  await expect(caption).toContainText("1 of 5");
 
   await previousImage.click();
   await expect(imageButtons.last()).toHaveAttribute("aria-current", "true");
   await expect(caption).toContainText("DAQ and power instrumentation");
-  await expect(caption).toContainText("05 / 05");
+  await expect(caption).toContainText("5 of 5");
 
   await hastestGallery.focus();
   await hastestGallery.press("Home");
@@ -149,6 +149,14 @@ test("phones select images that cover their rendered pixels", async ({ page }, t
     });
     expect(coverage, `${route} selected width / rendered device pixels`).toBeGreaterThanOrEqual(0.9);
   }
+});
+
+test("compact project figures render at the width their sizes hint promises", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== "chromium-mobile", "Chromium verifies responsive source selection");
+  await page.goto("./projects/");
+  const compact = page.locator(".figure.is-compact img");
+  await expect(compact).toHaveCount(3);
+  expect(await compact.evaluateAll((images) => images.map((image) => image.getBoundingClientRect().width))).toEqual([216, 216, 216]);
 });
 
 test("pages do not download images that belong to prefetched routes", async ({ page }, testInfo) => {

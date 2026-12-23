@@ -26,7 +26,7 @@ test("research details serve a right-sized responsive image set", async ({ page,
   await expect(avifSource).toHaveAttribute("srcset", /optimal-read-selection-384\.avif 384w/);
   await expect(source).toHaveAttribute(
     "sizes",
-    "(min-width: 1280px) 1120px, calc(100vw - 4rem)",
+    "(min-width: 72rem) 1088px, (min-width: 48rem) calc(100vw - 4rem), calc(100vw - 3rem)",
   );
 
   const srcSet = await source.getAttribute("srcset");

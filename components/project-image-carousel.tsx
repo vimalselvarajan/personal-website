@@ -215,53 +215,30 @@ export function ProjectImageCarousel({ project, sizes }: ProjectImageCarouselPro
             />
           </picture>
         </div>
-
-        <div className="project-carousel-navigation">
-          <button
-            type="button"
-            className="project-carousel-control h-11 min-w-11"
-            aria-label="Previous image"
-            onClick={() => selectSlide(activeIndex - 1)}
-          >
-            <ChevronLeft aria-hidden="true" className="size-4" />
-          </button>
-          <button
-            type="button"
-            className="project-carousel-control h-11 min-w-11"
-            aria-label="Next image"
-            onClick={() => selectSlide(activeIndex + 1)}
-          >
-            <ChevronRight aria-hidden="true" className="size-4" />
-          </button>
-        </div>
       </div>
-      <div className="project-carousel-dock">
+      <div className="project-carousel-bar">
         <p className="project-carousel-caption" aria-live="polite" aria-atomic="true">
-          <span>{activeSlide.caption}</span>
-          <span aria-hidden="true">{String(activeIndex + 1).padStart(2, "0")} / {String(slides.length).padStart(2, "0")}</span>
+          {activeSlide.caption} <span className="whitespace-nowrap">({activeIndex + 1} of {slides.length})</span>
         </p>
-        <div className="project-carousel-pagination" aria-label="Choose an image">
-          {slides.map((slide, index) => {
-            const isActive = index === activeIndex;
-
-            return (
-              <button
-                key={slide.src}
-                type="button"
-                className="grid min-h-11 min-w-11 place-items-center rounded-full"
-                aria-label={`Show image ${index + 1}: ${slide.caption}`}
-                aria-current={isActive ? "true" : undefined}
-                onClick={() => setActiveIndex(index)}
-              >
-                <span
-                  aria-hidden="true"
-                  aria-current={isActive ? "true" : undefined}
-                  className="project-carousel-dot block"
-                />
-              </button>
-            );
-          })}
-        </div>
+        <button type="button" className="icon-button" aria-label="Previous image" onClick={() => selectSlide(activeIndex - 1)}>
+          <ChevronLeft aria-hidden="true" className="size-5" />
+        </button>
+        <button type="button" className="icon-button" aria-label="Next image" onClick={() => selectSlide(activeIndex + 1)}>
+          <ChevronRight aria-hidden="true" className="size-5" />
+        </button>
+      </div>
+      <div className="project-carousel-pagination" role="group" aria-label="Choose an image">
+        {slides.map((slide, index) => (
+          <button
+            key={slide.src}
+            type="button"
+            aria-label={`Show image ${index + 1}: ${slide.caption}`}
+            aria-current={index === activeIndex ? "true" : undefined}
+            onClick={() => setActiveIndex(index)}
+          >
+            <span aria-hidden="true" className="project-carousel-dot" />
+          </button>
+        ))}
       </div>
     </section>
   );

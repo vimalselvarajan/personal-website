@@ -93,7 +93,7 @@ export const resumeData = {
       domains: ["Computer architecture"],
       technologies: ["C/C++", "Intel XED", "Intel Simics", "MacSim", "Python"],
       relatedWork: {
-        label: "Explore adaptive cache warming",
+        label: "Adaptive cache warming research",
         href: "/research/adaptive-cache-warming",
       },
       highlights: [
@@ -113,7 +113,7 @@ export const resumeData = {
       domains: ["Computer architecture", "Secure systems"],
       technologies: ["Processing-in-Memory", "Multi-Party Computation", "UPMEM"],
       relatedWork: {
-        label: "Explore secure processing-in-memory",
+        label: "Secure processing-in-memory research",
         href: "/research/secure-processing-in-memory",
       },
       highlights: [
@@ -133,7 +133,7 @@ export const resumeData = {
       domains: ["Computational genomics"],
       technologies: ["Python", "Jellyfish", "Minimap2", "BWA", "Samtools", "Hifiasm"],
       relatedWork: {
-        label: "Explore MTP Lite research",
+        label: "MTP Lite research",
         href: "/research/optimal-read-selection",
       },
       highlights: [

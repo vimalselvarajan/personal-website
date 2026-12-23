@@ -12,10 +12,11 @@ import {
 type ProjectCardImageProps = {
   project: ProjectFrontmatter;
   priority?: boolean;
-  sizes?: string;
+  compact?: boolean;
 };
 
-export function ProjectCardImage({ project, priority = false, sizes = getProjectCardImageSizes() }: ProjectCardImageProps) {
+export function ProjectCardImage({ project, priority = false, compact = false }: ProjectCardImageProps) {
+  const sizes = getProjectCardImageSizes({ compact });
   const cardImage = project.cardImage ?? {
     src: project.image,
     width: project.imageWidth,
@@ -45,12 +46,12 @@ export function ProjectCardImage({ project, priority = false, sizes = getProject
         <Image
           src={assetUrl(cardImage.src)}
           alt={project.imageAlt}
-          fill
+          width={cardImage.width}
+          height={cardImage.height}
           sizes={sizes}
           loading={priority ? "eager" : "lazy"}
           fetchPriority={priority ? "high" : "auto"}
           decoding={priority ? "sync" : "async"}
-          className="object-cover"
           data-project-card-image={project.slug}
         />
       </picture>

@@ -9,11 +9,13 @@ import {
 
 type ResearchImageProps = {
   research: ResearchFrontmatter;
-  sizes: string;
-  className?: string;
 };
 
-export function ResearchImage({ research, sizes, className }: ResearchImageProps) {
+// Fills the page container. The phone hint is 0.5rem under the rendered width so that
+// 412px screens at 1.75x use the 640px file instead of jumping to 960px.
+const sizes = "(min-width: 72rem) 1088px, (min-width: 48rem) calc(100vw - 4rem), calc(100vw - 3rem)";
+
+export function ResearchImage({ research }: ResearchImageProps) {
   const { slug, image, imageAlt, imageWidth, imageHeight } = research;
   if (!image || !imageAlt || !imageWidth || !imageHeight) return null;
 
@@ -30,7 +32,6 @@ export function ResearchImage({ research, sizes, className }: ResearchImageProps
         alt={imageAlt}
         loading="lazy"
         decoding="async"
-        className={className}
       />
     </picture>
   );

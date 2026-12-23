@@ -23,7 +23,7 @@ test("all sitemap routes render complete semantic pages", async ({ page, request
   }
 });
 
-test("phone routes preserve responsive chrome, clearance, targets, and theme", async ({ page, request }, testInfo) => {
+test("phone routes preserve navigation, targets, and theme", async ({ page, request }, testInfo) => {
   test.skip(testInfo.project.name !== "chromium-mobile", "One mobile engine covers the phone width matrix");
   await page.addInitScript(() => window.localStorage.setItem("theme", "dark"));
   const routes = await getSitemapPaths(request);
@@ -37,25 +37,25 @@ test("phone routes preserve responsive chrome, clearance, targets, and theme", a
       await expectNoHorizontalOverflow(page, routeLabel);
       await expect(page.locator("html"), routeLabel).toHaveClass(/dark/);
 
-      const dock = page.getByRole("navigation", { name: "Mobile primary" });
-      await expect(dock.getByRole("link"), routeLabel).toHaveCount(4);
+      const navigation = page.getByRole("navigation", { name: "Primary" });
+      await expect(navigation.getByRole("link"), routeLabel).toHaveCount(4);
 
       const path = route
         .replace(productionBasePath, "")
         .replace(/\/$/, "") || "/";
-      const expectedActive = path === "/"
-        ? "Home"
-        : path.startsWith("/projects")
-          ? "Projects"
-          : path.startsWith("/research")
-            ? "Research"
-            : path === "/resume"
-              ? "Résumé navigation"
+      const expectedActive = path.startsWith("/projects")
+        ? "Projects"
+        : path.startsWith("/research")
+          ? "Research"
+          : path === "/resume"
+            ? "Résumé"
+            : path === "/about"
+              ? "About"
               : null;
-      const activeLinks = dock.locator('[aria-current="page"]');
+      const activeLinks = navigation.locator('[aria-current="page"]');
       await expect(activeLinks, routeLabel).toHaveCount(expectedActive ? 1 : 0);
       if (expectedActive) {
-        await expect(dock.getByRole("link", { name: expectedActive, exact: true }), routeLabel)
+        await expect(navigation.getByRole("link", { name: expectedActive, exact: true }), routeLabel)
           .toHaveAttribute("aria-current", "page");
       }
 
@@ -65,7 +65,7 @@ test("phone routes preserve responsive chrome, clearance, targets, and theme", a
           ".site-header button",
           ".site-footer a",
           "main button",
-          "main a:not(.landing-copy a):not(.prose-portfolio a)",
+          "main a:not(.prose-portfolio a)",
         ].join(","))
         .evaluateAll((elements) => elements.flatMap((element) => {
           const bounds = element.getBoundingClientRect();
@@ -81,19 +81,6 @@ test("phone routes preserve responsive chrome, clearance, targets, and theme", a
           }];
         }));
       expect(undersizedTargets, routeLabel).toEqual([]);
-
-      await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
-      await page.waitForTimeout(50);
-      const clearance = await page.evaluate(() => {
-        const dock = document.querySelector(".mobile-nav-dock-surface");
-        const footer = document.querySelector<HTMLElement>("#site-footer");
-        const main = document.querySelector<HTMLElement>("main");
-        const finalContent = footer && getComputedStyle(footer).display !== "none" ? footer : main;
-        if (!dock || !finalContent) return null;
-        return dock.getBoundingClientRect().top - finalContent.getBoundingClientRect().bottom;
-      });
-      expect(clearance, routeLabel).not.toBeNull();
-      expect(clearance ?? 0, routeLabel).toBeGreaterThanOrEqual(8);
     }
   }
 });
@@ -118,6 +105,6 @@ test("unknown paths use the portfolio 404", async ({ page }) => {
   for (const route of ["./projects/missing/", "./not-a-real-route/"]) {
     const response = await page.goto(route);
     expect(response?.status(), route).toBe(404);
-    await expect(page.getByRole("heading", { name: /This path does not lead/ })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Page not found" })).toBeVisible();
   }
 });

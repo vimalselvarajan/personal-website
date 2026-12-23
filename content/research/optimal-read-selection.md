@@ -2,7 +2,7 @@
 title: "MTP Lite: Long-Read Genome Assembly Optimization"
 slug: "optimal-read-selection"
 summary: "Optimized a k-mer-based long-read selection pipeline that decreased genome assembly fragmentation by 91% while preserving a 99.9% genome fraction and 99.9% sequence identity."
-order: 3
+order: 1
 status: "Ongoing"
 researchArea: "Computational Genomics"
 tools:

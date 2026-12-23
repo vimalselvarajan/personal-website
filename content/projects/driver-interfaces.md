@@ -2,7 +2,7 @@
 title: "Driver Interfaces"
 slug: "driver-interfaces"
 summary: "Developed a multi-layer PCB in order to display fault notifications from the Battery Management System (BMS), Vehicle Control Unit (VCU), vehicle speed, and temperature."
-order: 3
+order: 4
 stack:
   - "Altium"
   - "STM32"
@@ -15,7 +15,3 @@ imageAlt: "Altium schematic for an STM32-based driver interface with CAN, power,
 imageWidth: 1622
 imageHeight: 1232
 ---
-
-## Project overview
-
-Developed a multi-layer PCB in order to display fault notifications from the Battery Management System (BMS), Vehicle Control Unit (VCU), vehicle speed, and temperature.

@@ -24,14 +24,7 @@ export function validateSiteRouteReferences() {
   const routes = getSiteRoutes();
   const knownRoutes = new Set<string>(routes);
 
-  const navigationItems = [...siteConfig.nav, ...siteConfig.footerNav];
-  for (const item of navigationItems) {
-    if (item.external) {
-      assertHrefKind(item.href, "external", `Navigation item "${item.label}"`);
-    } else {
-      assertKnownInternalHref(item.href, "/", knownRoutes);
-    }
-  }
+  for (const { href } of siteConfig.nav) assertKnownInternalHref(href, "/", knownRoutes);
 
   assertKnownInternalHref(siteConfig.links.resume, "/", knownRoutes);
   assertHrefKind(siteConfig.links.github, "external", "GitHub profile");

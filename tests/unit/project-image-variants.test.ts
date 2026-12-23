@@ -45,17 +45,19 @@ describe("project image variants", () => {
 
   it("models project-index card widths at each layout breakpoint", () => {
     expect(getProjectCardImageSizes()).toBe(
-      "(min-width: 1280px) 592px, (min-width: 1024px) calc(50vw - 3rem), "
-      + "(min-width: 640px) calc(100vw - 4rem), calc(100vw - 2.5rem)",
+      "(min-width: 1152px) 437px, (min-width: 768px) calc(41.7vw - 43px), calc(100vw - 2.5rem)",
+    );
+    expect(getProjectCardImageSizes({ compact: true })).toBe(
+      "(min-width: 1152px) 437px, (min-width: 768px) calc(41.7vw - 43px), 216px",
     );
   });
 
   it("models the current container padding and 42rem height cap in sizes", () => {
     expect(getProjectImageSizes(1622, 1159)).toBe(
-      "(min-width: 1037px) 941px, (min-width: 640px) calc(100vw - 6rem), (min-width: 480px) calc(100vw - 3.5rem), calc(100vw - 2rem)",
+      "(min-width: 1005px) 941px, (min-width: 768px) calc(100vw - 4rem), calc(100vw - 2.5rem)",
     );
     expect(getProjectImageSizes(559, 488)).toBe(
-      "(min-width: 655px) 559px, (min-width: 640px) calc(100vw - 6rem), (min-width: 480px) calc(100vw - 3.5rem), calc(100vw - 2rem)",
+      "(min-width: 623px) 559px, (min-width: 768px) calc(100vw - 4rem), calc(100vw - 2.5rem)",
     );
   });
 

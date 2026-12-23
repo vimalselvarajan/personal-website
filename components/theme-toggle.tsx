@@ -3,7 +3,6 @@
 import { useSyncExternalStore } from "react";
 import { Laptop, Moon, Sun } from "lucide-react";
 import { useTheme } from "next-themes";
-import { Button } from "@/components/ui/button";
 
 const themeOrder = ["system", "light", "dark"] as const;
 
@@ -22,10 +21,9 @@ export function ThemeToggle() {
   const label = mounted ? `Theme: ${current}. Switch to ${next}.` : "Choose color theme";
 
   return (
-    <Button
+    <button
       type="button"
-      variant="glass"
-      size="icon"
+      className="theme-toggle icon-button"
       aria-label={label}
       title={label}
       onClick={() => setTheme(next)}
@@ -37,6 +35,6 @@ export function ThemeToggle() {
       ) : (
         <Moon aria-hidden="true" className="size-4" />
       )}
-    </Button>
+    </button>
   );
 }

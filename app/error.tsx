@@ -1,10 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { AlertTriangle, ArrowLeft, RefreshCw } from "lucide-react";
 import { useEffect } from "react";
 import { StatusCard } from "@/components/status-card";
-import { Button } from "@/components/ui/button";
 
 export default function ErrorFallback({
   error,
@@ -21,21 +19,11 @@ export default function ErrorFallback({
     <StatusCard
       alert
       headingId="error-heading"
-      icon={AlertTriangle}
-      eyebrow="Unexpected interruption"
-      title="This page could not be displayed."
-      description="The issue may be temporary. Try the page again, or return to the portfolio overview."
+      title="This page could not be displayed"
+      description="The problem may be temporary. Try again, or go back to the home page."
     >
-      <Button type="button" onClick={retry}>
-        <RefreshCw aria-hidden="true" className="size-4" />
-        Try again
-      </Button>
-      <Button asChild variant="secondary">
-        <Link href="/" transitionTypes={["nav-root"]}>
-          <ArrowLeft aria-hidden="true" className="size-4" />
-          Return home
-        </Link>
-      </Button>
+      <button type="button" className="button" onClick={retry}>Try again</button>
+      <Link href="/">Home</Link>
     </StatusCard>
   );
 }

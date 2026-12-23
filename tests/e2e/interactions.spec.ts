@@ -1,19 +1,9 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 import { getSitemapPaths } from "./support";
 
 function normalizedViolations(results: Awaited<ReturnType<AxeBuilder["analyze"]>>) {
   return results.violations.map((violation) => ({ id: violation.id, impact: violation.impact, targets: violation.nodes.map((node) => node.target) }));
-}
-
-async function installViewTransitionProbe(page: Page) {
-  await page.addInitScript(() => {
-    const probe = { calls: 0, supported: Boolean(document.startViewTransition) };
-    Reflect.set(window, "__portfolioViewTransitionProbe", probe);
-    if (!document.startViewTransition) return;
-    const original = document.startViewTransition.bind(document);
-    Object.defineProperty(document, "startViewTransition", { configurable: true, value: (update: Parameters<Document["startViewTransition"]>[0]) => { probe.calls += 1; return original(update); } });
-  });
 }
 
 test("keyboard users can activate the skip link", async ({ page }) => {
@@ -26,57 +16,42 @@ test("keyboard users can activate the skip link", async ({ page }) => {
   await expect(page.locator("#main-content")).toBeFocused();
 });
 
-test("home actions are branded, accessible icon links", async ({ page }) => {
+test("home introduces the site with labelled links and a list of work", async ({ page }) => {
   await page.goto("./");
-  await expect(page.locator("#selected-work")).toHaveCount(0);
-  await expect(page.getByRole("heading", { name: "Engineering with evidence behind it." })).toHaveCount(0);
-  await expect(page.locator("#site-footer")).not.toBeVisible();
-
-  const github = page.getByRole("link", { name: "GitHub (opens in a new tab)" });
-  const linkedin = page.getByRole("link", { name: "LinkedIn (opens in a new tab)" });
-  const resume = page.getByRole("link", { name: "Résumé", exact: true });
+  const links = page.locator(".home-links");
+  const github = links.getByRole("link", { name: "GitHub (opens in a new tab)" });
+  const linkedin = links.getByRole("link", { name: "LinkedIn (opens in a new tab)" });
+  const resume = links.getByRole("link", { name: "Résumé", exact: true });
 
   await expect(github).toHaveAttribute("href", "https://github.com/vimalselvarajan");
-  await expect(github).toHaveAttribute("target", "_blank");
-  await expect(github).toHaveAttribute("rel", "noopener noreferrer");
-  await expect(github).toHaveAttribute("title", "GitHub");
-  await expect(github).toHaveCSS("background-color", "rgb(36, 41, 47)");
-
   await expect(linkedin).toHaveAttribute("href", "https://www.linkedin.com/in/vimal-selvarajan/");
-  await expect(linkedin).toHaveAttribute("target", "_blank");
-  await expect(linkedin).toHaveAttribute("rel", "noopener noreferrer");
-  await expect(linkedin).toHaveAttribute("title", "LinkedIn");
-  await expect(linkedin).toHaveCSS("background-color", "rgb(10, 102, 194)");
-
-  await expect(resume).toHaveAttribute("href", /resume/);
-  await expect(resume).toHaveAttribute("title", "Résumé");
+  for (const link of [github, linkedin]) {
+    await expect(link).toHaveAttribute("target", "_blank");
+    await expect(link).toHaveAttribute("rel", "noopener noreferrer");
+  }
+  await expect(links.getByRole("link", { name: "Email", exact: true })).toHaveAttribute("href", "mailto:vimalselvarajan@gmail.com");
   await expect(resume).not.toHaveAttribute("target");
 
-  const targetSizes = await page.locator(".landing-actions a").evaluateAll((links) => links.map((link) => {
-    const bounds = link.getBoundingClientRect();
+  const targetSizes = await links.getByRole("link").evaluateAll((elements) => elements.map((element) => {
+    const bounds = element.getBoundingClientRect();
     return { width: bounds.width, height: bounds.height };
   }));
-  expect(targetSizes).toEqual([{ width: 44, height: 44 }, { width: 44, height: 44 }, { width: 44, height: 44 }]);
+  expect(targetSizes).toHaveLength(4);
+  expect(targetSizes.every(({ width, height }) => width >= 44 && height >= 44)).toBe(true);
+
+  await expect(page.getByRole("region", { name: "Research" }).getByRole("link")).toHaveCount(3);
+  await expect(page.getByRole("region", { name: "Projects" }).getByRole("link")).toHaveCount(5);
 
   await resume.click();
   await expect(page).toHaveURL(/resume/);
 });
 
-test("interior pages expose compact footer navigation", async ({ page }) => {
+test("pages end with contact links", async ({ page }) => {
   await page.goto("./projects/");
 
   const footer = page.locator("#site-footer");
-  await expect(footer).toBeVisible();
-
-  const explore = footer.getByRole("navigation", { name: "Footer" });
   const connect = footer.getByRole("navigation", { name: "Contact and social links" });
-  await expect(explore.getByRole("link")).toHaveCount(5);
   await expect(connect.getByRole("link")).toHaveCount(3);
-
-  for (const label of ["Home", "Projects", "Research", "About", "Résumé"]) {
-    await expect(explore.getByRole("link", { name: label, exact: true })).toBeVisible();
-  }
-
   await expect(connect.getByRole("link", { name: "Email", exact: true })).toHaveAttribute("href", "mailto:vimalselvarajan@gmail.com");
   for (const label of ["GitHub", "LinkedIn"]) {
     const link = connect.getByRole("link", { name: `${label} (opens in a new tab)` });
@@ -97,39 +72,30 @@ test("interior pages expose compact footer navigation", async ({ page }) => {
   expect(normalizedViolations(darkResults)).toEqual([]);
 });
 
-test("nested research routes keep their collection tab active", async ({ page, isMobile }) => {
-  await page.goto("./research/optimal-read-selection/");
-  const navigation = page.getByRole("navigation", { name: isMobile ? "Mobile primary" : "Primary" });
-  await expect(navigation.getByRole("link", { name: "Research", exact: true })).toHaveAttribute("aria-current", "page");
-  if (isMobile) {
-    await expect(navigation.getByRole("link")).toHaveCount(4);
-    await expect(navigation.getByRole("link", { name: "Projects", exact: true })).toBeVisible();
-  } else {
-    await expect(navigation.getByRole("link", { name: "Projects", exact: true })).toHaveCount(0);
+test("every page shows the same navigation and marks the current section", async ({ page }) => {
+  const navigation = page.getByRole("navigation", { name: "Primary" });
+  for (const [route, current] of [["./", null], ["./research/optimal-read-selection/", "Research"], ["./resume/", "Résumé"]] as const) {
+    await page.goto(route);
+    await expect(navigation.getByRole("link")).toHaveText(["Projects", "Research", "Résumé", "About"]);
+    await expect(navigation.locator('[aria-current="page"]')).toHaveText(current ? [current] : []);
   }
 });
 
-test("Projects features two projects with responsive spacing", async ({ page }) => {
+test("Projects lists every project in order with its links", async ({ page }) => {
   await page.goto("./projects/");
-
-  const featuredScenes = page.locator(".project-featured-grid > .atlas-scene");
-  await expect(featuredScenes).toHaveCount(2);
-  expect(await featuredScenes.evaluateAll((scenes) => scenes.map((scene) => scene.getAttribute("data-layout")))).toEqual([
-    "forward",
-    "reverse",
+  const entries = page.locator('section[aria-label="Project index"] > article');
+  expect(await entries.evaluateAll((elements) => elements.map((element) => element.getAttribute("data-scene")))).toEqual([
+    "mtp-lite",
+    "hastest-control-suite",
+    "12v-to-3v3-buck-converter",
+    "driver-interfaces",
+    "mini-genome-assembler",
   ]);
-
-  await expect(featuredScenes.nth(0).getByRole("link", { name: "Project details" })).toHaveAttribute("href", /\/projects\/mtp-lite\/$/);
-  await expect(featuredScenes.nth(0).getByRole("link", { name: "GitHub" })).toBeVisible();
-  await expect(featuredScenes.nth(1).getByRole("link", { name: "Project details" })).toHaveAttribute("href", /\/projects\/hastest-control-suite\/$/);
-  await expect(featuredScenes.nth(1).getByRole("link", { name: "GitHub" })).toBeVisible();
-
-  const gaps = await featuredScenes.evaluateAll((scenes) => scenes.slice(1).map((scene, index) => {
-    const previous = scenes[index]!.getBoundingClientRect();
-    const current = scene.getBoundingClientRect();
-    return current.top - previous.bottom;
-  }));
-  expect(gaps.every((gap) => gap >= 79)).toBe(true);
+  for (const entry of await entries.all()) {
+    const slug = await entry.getAttribute("data-scene");
+    await expect(entry.getByRole("link", { name: /^Details about / })).toHaveAttribute("href", new RegExp(`/projects/${slug}/$`));
+    await expect(entry.getByRole("link", { name: "GitHub (opens in a new tab)" })).toBeVisible();
+  }
 });
 
 test("research entries link to their public repositories", async ({ page }) => {
@@ -154,11 +120,9 @@ test("research entries link to their public repositories", async ({ page }) => {
   await expect(page.getByRole("link", { name: /View research code on GitHub/ })).toHaveCount(0);
 });
 
-test("mobile dock is keyboard-accessible and tracks research", async ({ page, isMobile }) => {
-  test.skip(!isMobile, "Mobile navigation behavior");
+test("primary navigation works from the keyboard", async ({ page }) => {
   await page.goto("./");
-  const dock = page.getByRole("navigation", { name: "Mobile primary" });
-  const research = dock.getByRole("link", { name: "Research", exact: true });
+  const research = page.getByRole("navigation", { name: "Primary" }).getByRole("link", { name: "Research", exact: true });
   await research.focus();
   await expect(research).toBeFocused();
   await page.keyboard.press("Enter");
@@ -166,23 +130,41 @@ test("mobile dock is keyboard-accessible and tracks research", async ({ page, is
   await expect(research).toHaveAttribute("aria-current", "page");
 });
 
-test("an explicit light theme persists through research navigation", async ({ page, isMobile }) => {
+test("an explicit light theme persists through research navigation", async ({ page }) => {
   await page.addInitScript(() => window.localStorage.removeItem("theme"));
   await page.goto("./");
   await page.getByRole("button", { name: /Theme: system/ }).click();
-  const navigation = page.getByRole("navigation", { name: isMobile ? "Mobile primary" : "Primary" });
+  const navigation = page.getByRole("navigation", { name: "Primary" });
   await navigation.getByRole("link", { name: "Research", exact: true }).click();
   await expect(page).toHaveURL(/\/research\/$/);
   await expect(page.locator("html")).toHaveClass(/light/);
 });
 
-test("résumé preserves research links but omits removed project links", async ({ page, isMobile }) => {
-  test.skip(isMobile, "Desktop career index behavior");
+test("résumé experience links to related research", async ({ page }) => {
   await page.goto("./resume/");
-  const lonardi = page.locator("#experience-lonardi-lab");
-  await expect(lonardi.getByRole("link", { name: "Explore MTP Lite research" })).toHaveAttribute("href", /\/research\/optimal-read-selection\/$/);
+  await expect(page.locator("#experience-lonardi-lab").getByRole("link", { name: "MTP Lite research" })).toHaveAttribute("href", /\/research\/optimal-read-selection\/$/);
   await expect(page.locator("#experience-hastest").getByRole("link")).toHaveCount(0);
-  await expect(page.getByRole("link", { name: "Projects", exact: true })).toHaveCount(0);
+});
+
+test("résumé skills link to the experience they were used in", async ({ page }) => {
+  await page.goto("./resume/");
+  await page.getByRole("region", { name: "Skills" }).getByRole("link", { name: "Lonardi Lab" }).first().click();
+  await expect(page).toHaveURL(/#experience-lonardi-lab$/);
+  await expect(page.locator("#experience-lonardi-lab")).toBeInViewport();
+});
+
+test("résumé marks the unfinished degree as planned with its dates", async ({ page }) => {
+  await page.goto("./resume/");
+  const education = page.getByRole("region", { name: "Education" });
+  await expect(education.getByRole("heading", { name: "M.S. in Electrical Engineering (planned)" })).toBeVisible();
+  await expect(education.getByText("September 2027 – June 2029", { exact: true })).toBeVisible();
+});
+
+test("printed résumé leaves out site controls", async ({ page }) => {
+  await page.goto("./resume/");
+  await page.emulateMedia({ media: "print" });
+  for (const selector of [".site-header", ".site-footer", ".skip-link"]) await expect(page.locator(selector)).toBeHidden();
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
 });
 
 test("résumé groups Highlander Racing roles under a secure company link", async ({ page }) => {
@@ -204,84 +186,37 @@ test("résumé groups Highlander Racing roles under a secure company link", asyn
 test("resume header keeps email, phone, and LinkedIn while omitting GitHub", async ({ page }) => {
   await page.goto("./resume/");
 
-  const hero = page.locator(".resume-hero");
-  const email = hero.getByRole("link", { name: "vimalselvarajan@gmail.com", exact: true });
-  const phone = hero.getByRole("link", { name: "+1 (510) 598-5492", exact: true });
-  const linkedin = hero.getByRole("link", { name: "LinkedIn", exact: true });
+  const header = page.locator(".resume-header");
+  const email = header.getByRole("link", { name: "vimalselvarajan@gmail.com", exact: true });
+  const phone = header.getByRole("link", { name: "+1 (510) 598-5492", exact: true });
+  const linkedin = header.getByRole("link", { name: "LinkedIn (opens in a new tab)" });
 
   await expect(email).toHaveAttribute("href", "mailto:vimalselvarajan@gmail.com");
   await expect(phone).toHaveAttribute("href", "tel:+15105985492");
   await expect(linkedin).toHaveAttribute("href", "https://www.linkedin.com/in/vimal-selvarajan/");
   await expect(linkedin).toHaveAttribute("target", "_blank");
   await expect(linkedin).toHaveAttribute("rel", "noopener noreferrer");
-  await expect(hero.getByRole("link", { name: /GitHub/ })).toHaveCount(0);
+  await expect(header.getByRole("link", { name: /GitHub/ })).toHaveCount(0);
 });
 
-test("resume presentation card links safely to the selected presentation", async ({ page }) => {
+test("résumé presentation links safely to the selected presentation", async ({ page }) => {
   await page.goto("./resume/");
 
-  const presentation = page.locator("a.resume-presentation");
+  const presentation = page.locator(".resume-presentation a");
   await expect(presentation).toHaveAttribute("href", "https://lnkd.in/p/gm5TMYcZ");
   await expect(presentation).toHaveAttribute("target", "_blank");
   await expect(presentation).toHaveAttribute("rel", "noopener noreferrer");
   await expect(presentation).toContainText("Genome Assembly Optimization Using k-mer-Based Read Selection");
 });
-test("desktop career timeline maintains one active destination", async ({ page, isMobile }) => {
-  test.skip(isMobile, "Desktop career index behavior");
-  await page.goto("./resume/");
 
-  const timeline = page.getByRole("navigation", { name: "Career timeline" });
-  const lonardi = timeline.getByRole("link", { name: /Lonardi Lab/ });
-  await expect(timeline.locator(".resume-timeline-index-rail")).toHaveCount(0);
-  await expect(timeline.locator(".resume-timeline-index-progress")).toHaveCount(0);
-  await expect(timeline.locator(".resume-timeline-index-marker")).toHaveCount(0);
-  await expect(timeline.locator('[aria-current="location"]')).toHaveCount(1);
-  await lonardi.click();
-
-  await expect(page).toHaveURL(/#experience-lonardi-lab$/);
-  await expect(lonardi).toHaveAttribute("aria-current", "location");
-  await expect(timeline.locator('[aria-current="location"]')).toHaveCount(1);
-});
-
-test("mobile career timeline status follows the visible role", async ({ page, isMobile }) => {
-  test.skip(!isMobile, "Mobile career timeline behavior");
-  await page.goto("./resume/");
-
-  await expect(page.locator(".resume-timeline-marker")).toHaveCount(5);
-  await page.locator("#experience-lonardi-lab").evaluate((entry) => entry.scrollIntoView({ block: "start" }));
-  await expect.poll(() => page.locator(".resume-timeline-status").getAttribute("data-active-timeline-label")).toBe("lonardi-lab");
-});
-
-test("Resume uses a paper-white light theme and retains its dark hero", async ({ page, isMobile }) => {
+test("the system color scheme sets the page background", async ({ page }) => {
   await page.addInitScript(() => window.localStorage.removeItem("theme"));
   await page.emulateMedia({ colorScheme: "light" });
   await page.goto("./resume/");
-
-  const hero = page.locator(".resume-hero");
-  await expect(page.locator("html")).toHaveClass(/light/);
-  await expect(hero).toHaveCSS("background-color", "rgb(255, 255, 255)");
-  if (isMobile) {
-    await expect(page.locator(".resume-hero-orb")).toBeHidden();
-    await expect.poll(() => hero.evaluate((element) => getComputedStyle(element, "::after").display)).toBe("none");
-  } else {
-    await expect(page.locator(".resume-hero-orb")).toBeVisible();
-    await expect.poll(() => hero.evaluate((element) => getComputedStyle(element, "::after").display)).toBe("block");
-  }
-  const lightHeroBackground = await hero.evaluate((element) => getComputedStyle(element).backgroundColor);
-
+  await expect(page.locator("body")).toHaveCSS("background-color", "rgb(255, 255, 255)");
   await page.emulateMedia({ colorScheme: "dark" });
   await expect(page.locator("html")).toHaveClass(/dark/);
-  await expect.poll(() => hero.evaluate((element) => getComputedStyle(element).backgroundColor)).not.toBe(lightHeroBackground);
-});
-
-test("route transitions work for retained research pages", async ({ page }, testInfo) => {
-  test.skip(testInfo.project.name !== "chromium-desktop", "Chromium covers native view transitions");
-  await installViewTransitionProbe(page);
-  await page.goto("./");
-  test.skip(!(await page.evaluate(() => (Reflect.get(window, "__portfolioViewTransitionProbe") as { supported: boolean }).supported)), "View transitions are not supported");
-  await page.getByRole("link", { name: "Read the research overview" }).click();
-  await expect(page).toHaveURL(/\/research\/optimal-read-selection\/$/);
-  await expect.poll(() => page.evaluate(() => (Reflect.get(window, "__portfolioViewTransitionProbe") as { calls: number }).calls)).toBeGreaterThan(0);
+  await expect(page.locator("body")).toHaveCSS("background-color", "rgb(21, 21, 21)");
 });
 
 test("all public routes have no serious accessibility violations", async ({ page, request }, testInfo) => {

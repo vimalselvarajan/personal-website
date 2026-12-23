@@ -43,8 +43,6 @@
     "validate": "npm run check:toolchain && npm run lint && npm run typecheck && npm run test:coverage && npm run assets:check && npm run build && npm run test:bundle"
   },
   "dependencies": {
-    "@radix-ui/react-slot": "1.3.3",
-    "class-variance-authority": "0.7.1",
     "clsx": "2.1.1",
     "gray-matter": "4.0.3",
     "lucide-react": "1.31.0",

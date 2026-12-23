@@ -23,7 +23,7 @@ describe("route referential integrity", () => {
 
   it("resolves navigation and available related-work links", () => {
     const routes = realRouteSet();
-    for (const item of [...siteConfig.nav, ...siteConfig.footerNav].filter((item) => !item.external)) expect(() => assertKnownInternalHref(item.href, "/", routes)).not.toThrow();
+    for (const item of siteConfig.nav) expect(() => assertKnownInternalHref(item.href, "/", routes)).not.toThrow();
     expect(() => assertKnownInternalHref(siteConfig.links.resume, "/", routes)).not.toThrow();
     for (const experience of resumeData.experience) if (experience.relatedWork) expect(() => assertKnownInternalHref(experience.relatedWork.href, "/resume", routes)).not.toThrow();
   });

@@ -2,7 +2,7 @@
 title: "Secure Processing-in-Memory Systems"
 slug: "secure-processing-in-memory"
 summary: "Studying how multi-party computation techniques and processing-in-memory architectures can support secure computation on untrusted hardware."
-order: 2
+order: 3
 status: "Ongoing"
 researchArea: "Computer Architecture & Security"
 tools:

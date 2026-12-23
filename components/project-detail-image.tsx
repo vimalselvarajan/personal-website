@@ -24,7 +24,7 @@ export function ProjectDetailImage({ project }: { project: ProjectFrontmatter })
         alt={imageAlt}
         loading="lazy"
         decoding="async"
-        className="mx-auto max-h-[42rem] h-auto w-auto max-w-full rounded-2xl object-contain"
+        className="h-auto max-h-[42rem] w-auto max-w-full bg-white"
       />
     </picture>
   );

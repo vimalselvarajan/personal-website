@@ -2,7 +2,7 @@
 title: "Hastest DAC, DAQ, and Power Supply Control Suite"
 slug: "hastest-control-suite"
 summary: "Developed an automated 1,000-hour HTOL validation platform for 48 RF amplifier modules, integrating FTDI/SPI DACs, Keysight instrumentation, programmable power supplies, and Python test orchestration."
-order: 4
+order: 2
 stack:
   - "Python"
   - "Pandas"

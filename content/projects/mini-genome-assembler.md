@@ -15,7 +15,3 @@ imageAlt: "Directed overlap graph illustrating sequence fragments used by the mi
 imageWidth: 559
 imageHeight: 488
 ---
-
-## Project overview
-
-An educational mini genome assembler for CS 144 (Algorithms for Bioinformatics) that identifies maximum suffix–prefix overlaps, builds unitigs, and reconstructs a genome from error-free reads.

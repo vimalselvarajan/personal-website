@@ -10,19 +10,16 @@ const projectCardImageCandidateWidths = [384, 672, 960] as const;
 const projectCardImageMaximumWidth = 1280;
 
 const projectImageMaximumCssHeight = 42 * 16;
-const projectImageMaximumContainerWidth = 1184;
-const projectImageTabletBreakpoint = 640;
-const projectImagePhoneBreakpoint = 480;
-const projectImagePhoneChrome = 32;
-const projectImageMobileChrome = 56;
-const projectImageDesktopChrome = 96;
+// Page container: 72rem wide with 2rem gutters, or 1.25rem gutters below 48rem.
+const projectImageMaximumContainerWidth = 1088;
+const projectImageDesktopBreakpoint = 768;
+const projectImageMobileChrome = 40;
+const projectImageDesktopChrome = 64;
 
-const projectCardImageSizes = [
-  "(min-width: 1280px) 592px",
-  "(min-width: 1024px) calc(50vw - 3rem)",
-  "(min-width: 640px) calc(100vw - 4rem)",
-  "calc(100vw - 2.5rem)",
-].join(", ");
+// Project index figures span 5 of 12 columns with a 2.5rem gap, and stack below 48rem.
+const projectCardImageWideSizes = "(min-width: 1152px) 437px, (min-width: 768px) calc(41.7vw - 43px)";
+const projectCardImageStackedWidth = "calc(100vw - 2.5rem)";
+const projectCardImageCompactStackedWidth = "216px";
 
 function getVariantWidths(
   sourceWidth: number,
@@ -83,8 +80,9 @@ export function getProjectCardImageVariantPath(
   return `/assets/images/projects/responsive/${slug}-card-${width}.${format}` as const;
 }
 
-export function getProjectCardImageSizes() {
-  return projectCardImageSizes;
+/** Compact figures stay 13.5rem wide once rows stack, so they do not compete with the lead image on phones. */
+export function getProjectCardImageSizes({ compact = false } = {}) {
+  return `${projectCardImageWideSizes}, ${compact ? projectCardImageCompactStackedWidth : projectCardImageStackedWidth}`;
 }
 
 export function getProjectImageSizes(sourceWidth: number, sourceHeight: number) {
@@ -106,8 +104,7 @@ export function getProjectImageSizes(sourceWidth: number, sourceHeight: number) 
 
   return [
     `(min-width: ${fixedWidthBreakpoint}px) ${maximumRenderedWidth}px`,
-    `(min-width: ${projectImageTabletBreakpoint}px) calc(100vw - ${projectImageDesktopChrome / 16}rem)`,
-    `(min-width: ${projectImagePhoneBreakpoint}px) calc(100vw - ${projectImageMobileChrome / 16}rem)`,
-    `calc(100vw - ${projectImagePhoneChrome / 16}rem)`,
+    `(min-width: ${projectImageDesktopBreakpoint}px) calc(100vw - ${projectImageDesktopChrome / 16}rem)`,
+    `calc(100vw - ${projectImageMobileChrome / 16}rem)`,
   ].join(", ");
 }

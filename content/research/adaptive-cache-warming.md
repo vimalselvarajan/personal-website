@@ -2,7 +2,7 @@
 title: "Adaptive Cache Warming for Microarchitecture Simulation"
 slug: "adaptive-cache-warming"
 summary: "Researching a Simics-to-MacSim integration pipeline and an adaptive cache-warming strategy intended to reduce sampled microarchitecture simulation overhead."
-order: 1
+order: 2
 status: "Ongoing"
 researchArea: "Computer Architecture"
 tools:
